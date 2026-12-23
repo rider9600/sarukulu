@@ -1,4 +1,5 @@
 {
+  "id": "/sarukulu/",
   "name": "Mana Sarukulu — మన సరుకులు",
   "short_name": "Mana Sarukulu",
   "description": "Household grocery list in Telugu and English with smart suggestions and WhatsApp sharing.",
@@ -6,15 +7,29 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
+  "dir": "ltr",
+  "lang": "te",
   "background_color": "#f8f3e9",
   "theme_color": "#1e7428",
-  "lang": "te",
+  "categories": ["shopping", "food", "lifestyle"],
   "icons": [
     {
-      "src": "./icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
