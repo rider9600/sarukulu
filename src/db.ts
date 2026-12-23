@@ -83,13 +83,21 @@ async function idbSet<T>(key: string, value: T): Promise<boolean> {
   });
 }
 
+function mergeNewSeedProducts(existing: Product[]): Product[] {
+  const existingIds = new Set(existing.map((p) => p.id));
+  const extras = SEED_PRODUCTS.filter((p) => !existingIds.has(p.id)).map((p) => ({ ...p }));
+  return extras.length > 0 ? [...existing, ...extras] : existing;
+}
+
 export async function loadAppData(): Promise<AppData> {
   const stored = await idbGet<AppData>('state');
   if (stored && stored.settings && Array.isArray(stored.products)) {
+    const mergedProducts =
+      stored.products.length > 0 ? mergeNewSeedProducts(stored.products) : SEED_PRODUCTS;
     return {
       settings: { ...DEFAULT_SETTINGS, ...stored.settings },
       categories: Array.isArray(stored.categories) && stored.categories.length > 0 ? stored.categories : SEED_CATEGORIES,
-      products: stored.products.length > 0 ? stored.products : SEED_PRODUCTS,
+      products: mergedProducts,
       activeList: Array.isArray(stored.activeList) ? stored.activeList : [],
       history: Array.isArray(stored.history) ? stored.history : [],
       dismissed: Array.isArray(stored.dismissed) ? stored.dismissed : [],

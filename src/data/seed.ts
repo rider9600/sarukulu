@@ -33,6 +33,10 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'jowar', categoryId: 'rice-grains', nameEn: 'Jowar (Sorghum)', nameTe: 'జొన్నలు', emoji: '🌾', defaultQty: 1, defaultUnit: 'kg', keywords: ['jonnalu'] },
   { id: 'ragi-flour', categoryId: 'rice-grains', nameEn: 'Ragi Flour', nameTe: 'రాగి పిండి', emoji: '🥣', defaultQty: 1, defaultUnit: 'kg', keywords: ['finger millet'] },
   { id: 'poha', categoryId: 'rice-grains', nameEn: 'Flattened Rice (Poha)', nameTe: 'అటుకులు', emoji: '🍚', defaultQty: 500, defaultUnit: 'g', keywords: ['atukulu'] },
+  { id: 'idli-rice', categoryId: 'rice-grains', nameEn: 'Idli Rice (Boiled)', nameTe: 'ఇడ్లీ బియ్యం', emoji: '🍚', defaultQty: 2, defaultUnit: 'kg', keywords: ['uppudu biyyam'] },
+  { id: 'rice-flour', categoryId: 'rice-grains', nameEn: 'Rice Flour', nameTe: 'బియ్యం పిండి', emoji: '🌾', defaultQty: 1, defaultUnit: 'kg', keywords: ['biyyam pindi'] },
+  { id: 'maida', categoryId: 'rice-grains', nameEn: 'Maida (All-purpose Flour)', nameTe: 'మైదా పిండి', emoji: '🌾', defaultQty: 500, defaultUnit: 'g', keywords: ['maida pindi'] },
+  { id: 'wheat-rava', categoryId: 'rice-grains', nameEn: 'Broken Wheat (Wheat Rava)', nameTe: 'గోధుమ రవ్వ', emoji: '🥣', defaultQty: 500, defaultUnit: 'g', keywords: ['godhuma ravva', 'dalia'] },
 
   // Pulses
   { id: 'toor-dal', categoryId: 'pulses', nameEn: 'Toor Dal', nameTe: 'కందిపప్పు', emoji: '🥣', defaultQty: 1, defaultUnit: 'kg', keywords: ['kandi pappu', 'pappu'] },
@@ -42,6 +46,10 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'roasted-gram', categoryId: 'pulses', nameEn: 'Roasted Gram', nameTe: 'పుట్నాలు', emoji: '🥜', defaultQty: 250, defaultUnit: 'g', keywords: ['putnalu', 'pappulu'] },
   { id: 'peanuts', categoryId: 'pulses', nameEn: 'Peanuts', nameTe: 'వేరుశనగలు', emoji: '🥜', defaultQty: 500, defaultUnit: 'g', keywords: ['palli', 'groundnut'] },
   { id: 'black-chana', categoryId: 'pulses', nameEn: 'Chickpeas (Chana)', nameTe: 'సెనగలు', emoji: '🫘', defaultQty: 500, defaultUnit: 'g', keywords: ['senagalu'] },
+  { id: 'urad-whole', categoryId: 'pulses', nameEn: 'Urad Whole (Minapa Gullu)', nameTe: 'మినప గుళ్ళు', emoji: '🥣', defaultQty: 1, defaultUnit: 'kg', keywords: ['minapa gundlu', 'dosa'] },
+  { id: 'green-gram-whole', categoryId: 'pulses', nameEn: 'Green Gram Whole', nameTe: 'పెసలు', emoji: '🫘', defaultQty: 500, defaultUnit: 'g', keywords: ['pesalu'] },
+  { id: 'horse-gram', categoryId: 'pulses', nameEn: 'Horse Gram', nameTe: 'ఉలవలు', emoji: '🫘', defaultQty: 500, defaultUnit: 'g', keywords: ['ulavalu', 'charu'] },
+  { id: 'cowpeas', categoryId: 'pulses', nameEn: 'Cowpeas (Black-eyed Peas)', nameTe: 'అలసందలు', emoji: '🫘', defaultQty: 500, defaultUnit: 'g', keywords: ['alasandalu', 'lobia'] },
 
   // Spices
   { id: 'chilli-powder', categoryId: 'spices', nameEn: 'Chilli Powder', nameTe: 'కారం', emoji: '🌶️', defaultQty: 250, defaultUnit: 'g', keywords: ['karam', 'mirchi'] },
@@ -54,6 +62,14 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'garam-masala', categoryId: 'spices', nameEn: 'Garam Masala', nameTe: 'గరం మసాలా', emoji: '🫙', defaultQty: 1, defaultUnit: 'pkt', keywords: ['masala'] },
   { id: 'cardamom', categoryId: 'spices', nameEn: 'Cardamom', nameTe: 'యాలకులు', emoji: '🌿', defaultQty: 50, defaultUnit: 'g', keywords: ['elachi', 'yalakulu'] },
   { id: 'tamarind', categoryId: 'spices', nameEn: 'Tamarind', nameTe: 'చింతపండు', emoji: '🟤', defaultQty: 500, defaultUnit: 'g', keywords: ['chintapandu'] },
+  { id: 'coriander-seeds', categoryId: 'spices', nameEn: 'Coriander Seeds', nameTe: 'ధనియాలు', emoji: '🌿', defaultQty: 100, defaultUnit: 'g', keywords: ['dhaniyalu'] },
+  { id: 'dry-red-chillies', categoryId: 'spices', nameEn: 'Dry Red Chillies', nameTe: 'ఎండుమిర్చి', emoji: '🌶️', defaultQty: 250, defaultUnit: 'g', keywords: ['endu mirchi'] },
+  { id: 'hing', categoryId: 'spices', nameEn: 'Asafoetida (Hing)', nameTe: 'ఇంగువ', emoji: '🫙', defaultQty: 50, defaultUnit: 'g', keywords: ['inguva'] },
+  { id: 'cinnamon', categoryId: 'spices', nameEn: 'Cinnamon', nameTe: 'దాల్చిన చెక్క', emoji: '🪵', defaultQty: 50, defaultUnit: 'g', keywords: ['dalchina chekka'] },
+  { id: 'cloves', categoryId: 'spices', nameEn: 'Cloves', nameTe: 'లవంగాలు', emoji: '🌿', defaultQty: 50, defaultUnit: 'g', keywords: ['lavangalu'] },
+  { id: 'poppy-seeds', categoryId: 'spices', nameEn: 'Poppy Seeds', nameTe: 'గసగసాలు', emoji: '⚪', defaultQty: 50, defaultUnit: 'g', keywords: ['gasagasalu'] },
+  { id: 'fennel-seeds', categoryId: 'spices', nameEn: 'Fennel Seeds (Saunf)', nameTe: 'సోంపు', emoji: '🌿', defaultQty: 100, defaultUnit: 'g', keywords: ['sompulu'] },
+  { id: 'sesame-seeds', categoryId: 'spices', nameEn: 'Sesame Seeds', nameTe: 'నువ్వులు', emoji: '⚪', defaultQty: 250, defaultUnit: 'g', keywords: ['nuvvulu', 'til'] },
 
   // Oils & Essentials
   { id: 'cooking-oil', categoryId: 'oils-essentials', nameEn: 'Cooking Oil', nameTe: 'వంట నూనె', emoji: '🫗', defaultQty: 2, defaultUnit: 'L', keywords: ['oil', 'nune', 'sunflower'] },
@@ -64,6 +80,8 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'jaggery', categoryId: 'oils-essentials', nameEn: 'Jaggery', nameTe: 'బెల్లం', emoji: '🟤', defaultQty: 500, defaultUnit: 'g', keywords: ['bellam'] },
   { id: 'tea-powder', categoryId: 'oils-essentials', nameEn: 'Tea Powder', nameTe: 'టీ పొడి', emoji: '🍵', defaultQty: 250, defaultUnit: 'g', keywords: ['chai', 'tea'] },
   { id: 'coffee-powder', categoryId: 'oils-essentials', nameEn: 'Coffee Powder', nameTe: 'కాఫీ పొడి', emoji: '☕', defaultQty: 100, defaultUnit: 'g', keywords: ['coffee'] },
+  { id: 'sesame-oil', categoryId: 'oils-essentials', nameEn: 'Sesame Oil (Til Oil)', nameTe: 'నువ్వుల నూనె', emoji: '🫗', defaultQty: 500, defaultUnit: 'ml', keywords: ['nuvvula nune'] },
+  { id: 'rock-salt', categoryId: 'oils-essentials', nameEn: 'Rock Salt (Crystal)', nameTe: 'కళ్ళు ఉప్పు', emoji: '🧂', defaultQty: 1, defaultUnit: 'kg', keywords: ['kallu uppu'] },
 
   // Vegetables
   { id: 'onions', categoryId: 'vegetables', nameEn: 'Onions', nameTe: 'ఉల్లిపాయలు', emoji: '🧅', defaultQty: 2, defaultUnit: 'kg', keywords: ['ullipaya'] },
@@ -107,6 +125,9 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'noodles', categoryId: 'snacks', nameEn: 'Instant Noodles', nameTe: 'నూడుల్స్', emoji: '🍜', defaultQty: 2, defaultUnit: 'pkt', keywords: ['maggi'] },
   { id: 'cashews', categoryId: 'snacks', nameEn: 'Cashews', nameTe: 'జీడిపప్పు', emoji: '🥜', defaultQty: 250, defaultUnit: 'g', keywords: ['jeedipappu'] },
   { id: 'almonds', categoryId: 'snacks', nameEn: 'Almonds', nameTe: 'బాదం పప్పు', emoji: '🌰', defaultQty: 250, defaultUnit: 'g', keywords: ['badam'] },
+  { id: 'raisins', categoryId: 'snacks', nameEn: 'Raisins (Kismis)', nameTe: 'కిస్‌మిస్ / ఎండు ద్రాక్ష', emoji: '🍇', defaultQty: 100, defaultUnit: 'g', keywords: ['endu draksha'] },
+  { id: 'dry-coconut', categoryId: 'snacks', nameEn: 'Dry Coconut (Copra)', nameTe: 'ఎండు కొబ్బరి', emoji: '🥥', defaultQty: 250, defaultUnit: 'g', keywords: ['endu kobbari'] },
+  { id: 'puffed-rice', categoryId: 'snacks', nameEn: 'Puffed Rice (Murmura)', nameTe: 'మరుమరాలు / బొరుగులు', emoji: '🍚', defaultQty: 1, defaultUnit: 'pkt', keywords: ['borugulu', 'muramaralu'] },
 
   // Cleaning Products
   { id: 'dishwash-bar', categoryId: 'cleaning', nameEn: 'Dishwash Bar', nameTe: 'గిన్నెల సబ్బు', emoji: '🧽', defaultQty: 2, defaultUnit: 'pcs', keywords: ['vim', 'sabbu'] },
@@ -129,6 +150,10 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'camphor', categoryId: 'other', nameEn: 'Camphor', nameTe: 'కర్పూరం', emoji: '🪔', defaultQty: 1, defaultUnit: 'pkt', keywords: ['karpuram'] },
   { id: 'tissue-paper', categoryId: 'other', nameEn: 'Tissue Paper', nameTe: 'టిష్యూ పేపర్', emoji: '🧻', defaultQty: 1, defaultUnit: 'pkt', keywords: ['napkins'] },
   { id: 'aluminium-foil', categoryId: 'other', nameEn: 'Aluminium Foil', nameTe: 'అల్యూమినియం ఫాయిల్', emoji: '📦', defaultQty: 1, defaultUnit: 'pcs', keywords: ['foil'] },
+  { id: 'cotton-wicks', categoryId: 'other', nameEn: 'Cotton Wicks (Pooja)', nameTe: 'ఒత్తులు', emoji: '🪔', defaultQty: 1, defaultUnit: 'pkt', keywords: ['vothulu', 'pooja'] },
+  { id: 'pooja-oil', categoryId: 'other', nameEn: 'Pooja Oil', nameTe: 'పూజా నూనె', emoji: '🪔', defaultQty: 500, defaultUnit: 'ml', keywords: ['deepam oil'] },
+  { id: 'kumkum', categoryId: 'other', nameEn: 'Kumkum', nameTe: 'కుంకుమ', emoji: '🔴', defaultQty: 1, defaultUnit: 'pkt', keywords: ['kumkuma', 'pooja'] },
+  { id: 'sandalwood', categoryId: 'other', nameEn: 'Sandalwood Powder', nameTe: 'గంధం', emoji: '🪔', defaultQty: 1, defaultUnit: 'pkt', keywords: ['gandham', 'pooja'] },
 ];
 
 function makeItem(productId: string, qty: number, unit: ListItem['unit'], note = '', ts = Date.now()): ListItem {

@@ -26,6 +26,7 @@ export interface Category {
   nameEn: string;
   nameTe: string;
   icon: string;
+  image?: string;
   tint: string;
   isCustom?: boolean;
   sortOrder: number;
@@ -37,6 +38,7 @@ export interface Product {
   nameEn: string;
   nameTe: string;
   emoji: string;
+  image?: string;
   defaultQty: number;
   defaultUnit: Unit;
   isCustom?: boolean;

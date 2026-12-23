@@ -1562,6 +1562,43 @@ select:focus-visible {
   margin-bottom: 14px;
 }
 
+.qty-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.qty-preset {
+  padding: 8px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: all 130ms ease;
+}
+
+.qty-preset:hover {
+  border-color: var(--primary);
+}
+
+.qty-preset--active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(30, 116, 40, 0.2);
+}
+
+.icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
 .unit-select,
 .text-input,
 .select-input {

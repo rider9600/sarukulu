@@ -1106,11 +1106,51 @@ function renderSettings(): string {
 
 /* ---------------- Bottom Sheet: Add Product ---------------- */
 
+function getQtyPresets(unit: Unit): { label: string; qty: number; unit: Unit }[] {
+  if (unit === 'kg' || unit === 'g') {
+    return [
+      { label: '25 g', qty: 25, unit: 'g' },
+      { label: '50 g', qty: 50, unit: 'g' },
+      { label: '100 g', qty: 100, unit: 'g' },
+      { label: '¼ kg (250g)', qty: 250, unit: 'g' },
+      { label: '½ kg (500g)', qty: 500, unit: 'g' },
+      { label: '1 kg', qty: 1, unit: 'kg' },
+      { label: '2 kg', qty: 2, unit: 'kg' },
+      { label: '5 kg', qty: 5, unit: 'kg' },
+    ];
+  }
+  if (unit === 'L' || unit === 'ml') {
+    return [
+      { label: '50 ml', qty: 50, unit: 'ml' },
+      { label: '100 ml', qty: 100, unit: 'ml' },
+      { label: '250 ml', qty: 250, unit: 'ml' },
+      { label: '500 ml', qty: 500, unit: 'ml' },
+      { label: '1 L', qty: 1, unit: 'L' },
+      { label: '2 L', qty: 2, unit: 'L' },
+      { label: '5 L', qty: 5, unit: 'L' },
+    ];
+  }
+  return [1, 2, 3, 4, 5, 6, 10].map((n) => ({
+    label: `${n} ${formatUnit(unit, lang())}`,
+    qty: n,
+    unit,
+  }));
+}
+
 function renderAddSheet(): string {
   if (!sheet) return '';
   const { product, qty, unit, note, isEditingExisting } = sheet;
   const cat = findCategory(product.categoryId);
   const catTitle = cat ? `${cat.nameEn} · ${cat.nameTe}` : '';
+  const presets = getQtyPresets(unit);
+
+  const isPresetMatch = (p: { qty: number; unit: Unit }) => {
+    if (p.unit === unit && Math.abs(p.qty - qty) < 0.001) return true;
+    // Match 0.25 kg == 250 g and 0.5 kg == 500 g
+    if (p.unit === 'g' && unit === 'kg' && Math.abs(p.qty - qty * 1000) < 0.5) return true;
+    if (p.unit === 'ml' && unit === 'L' && Math.abs(p.qty - qty * 1000) < 0.5) return true;
+    return false;
+  };
 
   return `
     <div class="backdrop" id="sheet-backdrop">
@@ -1119,12 +1159,30 @@ function renderAddSheet(): string {
         <button class="sheet__close" id="sheet-close" aria-label="Close">${icons.close}</button>
 
         <div class="sheet__hero">
-          <div class="sheet__emoji">${product.emoji}</div>
+          <div class="sheet__emoji">${product.image ? `<img class="icon-img" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.nameEn)}" />` : product.emoji}</div>
           <h2 class="sheet__title">${escapeHtml(product.nameTe)} — ${escapeHtml(product.nameEn)}</h2>
           <p class="sheet__subtitle">${escapeHtml(catTitle)}</p>
         </div>
 
-        <label class="field-label">${t(lang(), 'Quantity', 'పరిమాణం')}</label>
+        <label class="field-label">${t(lang(), 'Quick Select', 'త్వరిత ఎంపిక')}</label>
+        <div class="qty-presets">
+          ${presets
+            .map(
+              (p) => `
+              <button
+                type="button"
+                class="qty-preset ${isPresetMatch(p) ? 'qty-preset--active' : ''}"
+                data-preset-qty="${p.qty}"
+                data-preset-unit="${p.unit}"
+              >
+                ${escapeHtml(p.label)}
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+
+        <label class="field-label">${t(lang(), 'Custom Quantity', 'పరిమాణం')}</label>
         <div class="qty-row">
           <div class="stepper stepper--lg">
             <button class="stepper__btn" id="sheet-minus" aria-label="Decrease">${icons.minus}</button>
@@ -1831,8 +1889,17 @@ function bindEvents() {
     sheetUnitSelect.addEventListener('change', () => {
       if (!sheet) return;
       sheet.unit = sheetUnitSelect.value as Unit;
+      render();
     });
   }
+  appEl.querySelectorAll<HTMLElement>('[data-preset-qty]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!sheet) return;
+      sheet.qty = parseFloat(btn.dataset.presetQty || '1') || 1;
+      sheet.unit = (btn.dataset.presetUnit as Unit) || sheet.unit;
+      render();
+    });
+  });
   if (sheet && sheetQtyInput) {
     sheetQtyInput.addEventListener('input', () => {
       if (!sheet) return;
