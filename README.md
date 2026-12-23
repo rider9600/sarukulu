@@ -4,17 +4,29 @@
 
 # Mana Sarukulu · మన సరుకులు
 
-**Prepare household grocery lists in Telugu & English, get smart suggestions from past trips, and share clean list images or text directly on WhatsApp.**
+**Prepare household grocery lists in Telugu & English, get smart suggestions from past trips, and share clean list images or text directly on WhatsApp — packaged as a standalone offline Android app.**
 
-[![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-1e7428?style=for-the-badge)](./public/manifest.webmanifest)
+[![Android APK](https://img.shields.io/badge/Android-Capacitor%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/rider9600/sarukulu/actions/workflows/build-android.yml)
+[![PWA Ready](https://img.shields.io/badge/PWA-Live%20Web%20App-1e7428?style=for-the-badge)](https://rider9600.github.io/sarukulu/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](./tsconfig.json)
-[![Vite](https://img.shields.io/badge/Vite-8.x-646CFF?style=for-the-badge&logo=vite&logoColor=white)](./vite.config.ts)
 [![Zero Backend](https://img.shields.io/badge/Storage-IndexedDB%20Local-4b5563?style=for-the-badge)](#architecture--tech-stack)
 [![Catalogue](https://img.shields.io/badge/Items-118%20Bilingual-2e7d32?style=for-the-badge)](#catalogue--brand-preferences)
 
-<br />
+</div>
 
-<img src="image.png" alt="Mana Sarukulu UI Reference" width="760" />
+---
+
+## Screenshots
+
+<div align="center">
+
+| Home & Categories | Product Catalogue | Add Item & Brands |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" alt="Home Screen" width="230" /> | <img src="docs/screenshots/category.png" alt="Category Products" width="230" /> | <img src="docs/screenshots/add-sheet.png" alt="Add Product Sheet" width="230" /> |
+
+| My Shopping List | Share Preview (WhatsApp) | Previous Lists |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/mylist.png" alt="My Shopping List" width="230" /> | <img src="docs/screenshots/share.png" alt="Share Preview" width="230" /> | <img src="docs/screenshots/history.png" alt="History" width="230" /> |
 
 </div>
 
@@ -24,90 +36,65 @@
 
 - [Overview](#overview)
 - [Key Features](#key-features)
-- [How to Install / Download the App](#how-to-install--download-the-app)
+- [Download & Install](#download--install)
 - [Catalogue & Brand Preferences](#catalogue--brand-preferences)
 - [Smart Recommendations](#smart-recommendations)
+- [In-App Updates & Signed Releases](#in-app-updates--signed-releases)
 - [Project Structure](#project-structure)
 - [Architecture & Tech Stack](#architecture--tech-stack)
 - [Local Development](#local-development)
-- [Deployment](#deployment)
 - [Roadmap](#roadmap)
-- [License](#license)
 
 ---
 
 ## Overview
 
-**Mana Sarukulu** is a lightweight, mobile-first **Progressive Web App (PWA)** crafted for Telugu-speaking households. It eliminates the hassle of typing the same monthly kirana list repeatedly, keeps every item saved locally on the device (even offline), and renders crisp, shopkeeper-friendly **WhatsApp-ready PNG images** or formatted text in **Telugu**, **English**, or **Both**.
+**Mana Sarukulu** is a lightweight, offline-first grocery list app crafted for Telugu-speaking households. It eliminates retyping the same monthly kirana list, remembers preferred family brands, saves everything locally on the device, and shares crisp **WhatsApp-ready PNG images** or formatted text in **Telugu**, **English**, or **Both**.
 
-No accounts. No ads. No cloud tracking. Zero backend dependencies.
+No accounts. No ads. No tracking. Zero backend required.
 
 ---
 
 ## Key Features
 
-- **Bilingual Experience (Telugu + English)**
-  - Choose **Telugu + English**, **తెలుగు మాత్రమే**, or **English only** on first launch or anytime in **Settings**.
-  - Search products by Telugu name, English name, or common transliterations (e.g., `biyyam`, `pappu`, `karam`, `jeera`).
-- **One-Tap Quick Quantities**
-  - Fast presets designed for real household buying:
-    - Weight: `25 g`, `50 g`, `100 g`, `¼ kg (250g)`, `½ kg (500g)`, `1 kg`, `2 kg`, `5 kg`
-    - Volume: `50 ml`, `100 ml`, `250 ml`, `500 ml`, `1 L`, `2 L`, `5 L`
-    - Count: `1`, `2`, `3`, `4`, `5`, `6`, `10`
-  - Custom stepper and editable numeric input available right underneath.
-- **Optional Brand Suggestions & Custom Brands**
-  - Every staple suggests popular household brands (e.g., *Lalitha / Alitha* for Rava, *Aashirvaad* for Wheat Flour, *Freedom / Gold Drop* for Oil, *Tenali Double Horse* for Dals).
-  - Select a brand in one tap, leave it as **Any**, or save your own custom brand directly to that item for future trips.
-- **Smart Recommendations ("You may have forgotten")**
-  - **Home**: Circular horizontal snap-scrolling strip of your **top 15** missing staples with 1-tap `Add +` and dismiss (`×`).
-  - **My List & Category**: Horizontally scrollable suggestion banner that automatically refills with the next highest-ranked item as you add items.
-- **WhatsApp Share Preview (Image & Text)**
-  - Toggle preview language: **`తెలుగు` | `English` | `Both`** (defaults to `Both`).
-  - **Share as Image**: Generates high-resolution botanical-styled PNGs using the **Canvas API**, automatically splitting long lists into multiple readable pages (12 rows per page).
-  - **Share as Text**: Clean numbered plain-text list for WhatsApp/SMS with clipboard fallback.
-  - Offers **PNG download** fallback on browsers where native file sharing isn't supported.
-- **History, Repeat List & Backup**
-  - Save completed trips chronologically (choose **All items** or **Purchased items only**).
-  - Open any past trip to copy individual items or **Repeat Whole List** (**Merge** or **Replace**).
-  - Full **JSON Backup & Restore** in Settings to protect local data.
-- **Comfort & Accessibility**
-  - **Light (Warm Cream)** and **Dark** themes.
-  - Adjustable text size: **Small**, **Medium**, **Large**.
-  - **92 / 118** real `512×512` WebP studio product images bundled for offline use (remaining 26 gracefully fall back to icons).
+- **Simple 3-Tab Layout** — **`Home`** (search + 12 categories), **`My List`** (items, steppers, Share, Complete Trip, and forgotten-item suggestions), and **`History`** (past trips & Repeat Last List).
+- **Bilingual UI (Telugu + English)** — Switch between **Telugu + English**, **తెలుగు మాత్రమే**, or **English only** on first launch or in **Settings**. Search works in Telugu, English, and common transliterations (e.g., `biyyam`, `pappu`, `karam`, `jeera`).
+- **One-Tap Quick Quantities** — Presets designed for real household shopping:
+  - Weight: `25 g`, `50 g`, `100 g`, `¼ kg (250g)`, `½ kg (500g)`, `1 kg`, `2 kg`, `5 kg`
+  - Volume: `50 ml`, `100 ml`, `250 ml`, `500 ml`, `1 L`, `2 L`, `5 L`
+  - Count: `1`, `2`, `3`, `4`, `5`, `6`, `10`
+- **Optional Brand Suggestions & Custom Brands** — Suggests popular household brands (e.g., *Lalitha / Alitha* for Rava, *Aashirvaad* for Atta, *Freedom / Gold Drop* for Oil, *Tenali Double Horse* for Dals) and lets you save new custom brands directly to any item.
+- **Smart Recommendations** — Horizontally scrollable **`You may have forgotten`** bar below **My List** (up to 15 ranked missing items) that automatically refills as items are added.
+- **WhatsApp Share Preview (Native Android & Web)**
+  - Language toggle: **`తెలుగు` | `English` | `Both`** (defaults to `Both`).
+  - **Share as Image**: Generates crisp botanical-styled PNGs via Canvas API, automatically splitting long lists into multiple readable pages (12 rows per page).
+  - **Share as Text**: Clean numbered list with native Android Share sheet (`@capacitor/share` + `@capacitor/filesystem`) and browser/clipboard fallback.
+- **History, Repeat List & JSON Backup** — Save completed trips, copy individual items or repeat an entire past list (**Merge** or **Replace**), and export/restore JSON backups from **Settings**.
+- **Light & Dark Themes + Adjustable Text Size** — Warm cream light theme, comfortable dark theme, and `Small` / `Medium` / `Large` text scaling.
+- **Real Bundled Photos** — **92 / 118** `512×512` WebP studio product photos baked right inside the app for instant offline use.
 
 ---
 
-## How to Install / Download the App
+## Download & Install
 
-Mana Sarukulu is an installable **Progressive Web App (PWA)** — you install it directly from your browser with no App Store or APK required. It gets its own home-screen icon, opens full-screen like a native app, and works offline.
+### Option A: Standalone Android APK (Recommended)
+Runs full-screen with **no browser address bar**, **100% offline** with all product images bundled inside, native Android Back button, and native WhatsApp file sharing:
+1. Open the latest **[Build Android APK](https://github.com/rider9600/sarukulu/actions/workflows/build-android.yml)** run (green ✅).
+2. Under **Artifacts**, click **`ManaSarukulu-debug-apk`** to download `app-debug.apk`.
+3. Transfer `app-debug.apk` to your Android phone, allow **Install unknown apps** if prompted, and tap **Install**.
 
-> **Prerequisite:** For installation and Android image sharing, open the deployed **HTTPS** URL (see [Deployment](#deployment)).
+*(Signed releases are published automatically on [GitHub Releases](https://github.com/rider9600/sarukulu/releases) when a `v*` tag is pushed.)*
 
-### Android (Google Chrome)
-1. Open the app URL in **Chrome**.
-2. Tap the **⋮ (Menu)** icon in the top-right corner.
-3. Tap **Add to Home screen** or **Install app**.
-4. Confirm by tapping **Install**.
-5. Launch **Mana Sarukulu** directly from your home screen.
-
-### iPhone / iPad (Safari)
-1. Open the app URL in **Safari**.
-2. Tap the **Share** button (square with upward arrow).
-3. Scroll down and tap **Add to Home Screen**.
-4. Tap **Add** in the top-right corner.
-
-### Desktop (Chrome / Microsoft Edge)
-1. Open the app URL in **Chrome** or **Edge**.
-2. Click the **Install** icon inside the right edge of the address bar.
-3. Click **Install** to pin it as a standalone desktop window.
+### Option B: Web App / PWA
+Open **https://rider9600.github.io/sarukulu/** directly in Chrome, Safari, or Edge — works in any browser and supports **Add to Home Screen**.
 
 ---
 
 ## Catalogue & Brand Preferences
 
-The built-in catalogue ([src/data/seed.ts](./src/data/seed.ts)) is kept in sync with [sarukulu.txt](./sarukulu.txt) and includes **12 categories · 118 everyday household items**:
+The built-in catalogue ([src/data/seed.ts](./src/data/seed.ts)) stays in sync with [sarukulu.txt](./sarukulu.txt) (**12 categories · 118 items**):
 
-| Category | తెలుగు | Items | Photo Assets |
+| Category | తెలుగు | Items | Photos |
 | :--- | :--- | :---: | :---: |
 | Rice & Grains | బియ్యం & ధాన్యాలు | 14 | 14 / 14 |
 | Pulses | పప్పులు | 12 | 12 / 12 |
@@ -122,20 +109,32 @@ The built-in catalogue ([src/data/seed.ts](./src/data/seed.ts)) is kept in sync 
 | Personal Care | వ్యక్తిగత సంరక్షణ | 6 | Pending |
 | Other Household | ఇతర వస్తువులు | 8 | Pending |
 
-Users can also add **custom products** and **custom categories** at any time from Catalogue or **Settings → Manage Products**.
+Custom products (with optional preferred brands) and custom categories can be added anytime from **Home** or **Settings → Manage Products**.
 
 ---
 
 ## Smart Recommendations
 
-Implemented locally in [src/recommendations.ts](./src/recommendations.ts) using a lightweight frequency-and-recency decay algorithm:
+Implemented locally in [src/recommendations.ts](./src/recommendations.ts) using a frequency-and-recency decay score:
 
 $$\text{score}(p) = \sum_{L \ni p} \left(0.35 + 0.65 \times 0.5^{\,\frac{\text{ageDays}(L)}{45}}\right)$$
 
-- Counts distinct past lists containing each product.
-- Recent trips carry higher weight (45-day half-life), while older staples remain represented.
-- Automatically excludes items already on the **Active List** or **dismissed**.
-- Attaches the **last recorded quantity & unit** for 1-tap adding (with an **Edit** link in the toast).
+- Counts distinct past trips containing each product.
+- Recent trips carry higher weight (45-day half-life) while regular staples remain ranked.
+- Automatically excludes items already on **My List** and attaches the last recorded quantity & unit for 1-tap `Add +`.
+
+---
+
+## In-App Updates & Signed Releases
+
+The standalone Android app includes an offline-safe update checker ([src/update.ts](./src/update.ts)):
+
+1. Publishes current version metadata at `https://rider9600.github.io/sarukulu/version.json`.
+2. When online inside the Android app, silently checks for newer versions and displays a dismissible **`Update available · Update`** banner on Home (plus a manual **`Check for Updates`** button in **Settings**).
+3. Pushing a git tag like `v1.1` triggers [`.github/workflows/release-android.yml`](./.github/workflows/release-android.yml) to build a permanently signed **`ManaSarukulu.apk`** and publish it to GitHub Releases.
+
+To enable permanent in-place signing, add these 4 repository secrets in **Settings → Secrets and variables → Actions**:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 
 ---
 
@@ -143,21 +142,18 @@ $$\text{score}(p) = \sum_{L \ni p} \left(0.35 + 0.65 \times 0.5^{\,\frac{\text{a
 
 ```text
 sarukulu/
+├── .github/workflows/
+│   ├── build-android.yml         # Automated Capacitor debug APK build
+│   ├── deploy.yml                # GitHub Pages web & version.json deployment
+│   └── release-android.yml       # Signed APK release on v* tags
+├── android/                      # Native Capacitor Android project (in.manasarukulu.app)
+├── docs/screenshots/             # Real mobile screenshots used in README
 ├── public/
-│   ├── icons/
-│   │   └── icon.svg              # App icon (maskable SVG)
+│   ├── icons/                    # SVG & PNG launcher icons (192, 512, maskable)
 │   ├── images/                   # Bundled 512×512 WebP product photos (92 items)
-│   │   ├── breakfast/
-│   │   ├── dairy/
-│   │   ├── fruits/
-│   │   ├── oils_essentials/
-│   │   ├── pulses/
-│   │   ├── rice_grains/
-│   │   ├── snacks/
-│   │   ├── spices/
-│   │   └── vegetables/
-│   ├── manifest.webmanifest      # PWA install manifest
-│   └── sw.js                     # Offline Service Worker
+│   ├── manifest.webmanifest      # Web App Manifest
+│   ├── sw.js                     # Offline Service Worker
+│   └── version.json              # In-app update version metadata
 ├── src/
 │   ├── data/
 │   │   ├── images.ts             # Product & category ID → WebP asset map
@@ -165,18 +161,20 @@ sarukulu/
 │   ├── db.ts                     # IndexedDB wrapper + localStorage fallback + backup
 │   ├── i18n.ts                   # Telugu / English formatting & unit helpers
 │   ├── icons.ts                  # Minimal inline SVG UI icons
-│   ├── main.ts                   # Screens, sheets, modals, routing & state
+│   ├── main.ts                   # 3-tab UI, sheets, modals, native Back & state
 │   ├── recommendations.ts        # Frequency + recency recommendation engine
-│   ├── share.ts                  # Text formatter + multi-page Canvas PNG generator
+│   ├── share.ts                  # Multi-page Canvas PNG + Capacitor native share
 │   ├── styles.css                # Warm cream & leaf-green design system
 │   ├── types.ts                  # Strict TypeScript domain models
+│   ├── update.ts                 # Offline-safe version.json update checker
 │   └── vite-env.d.ts             # Vite client type declarations
+├── capacitor.config.ts           # Capacitor configuration
 ├── index.html                    # Entry HTML + Noto Sans Telugu font links
-├── package.json                  # Scripts & dev dependencies
+├── package.json                  # Scripts & dependencies
 ├── sarukulu.txt                  # Master plain-text catalogue (no brands)
-├── tsconfig.json                 # Strict TypeScript configuration
-├── vite.config.ts                # Vite build configuration (base: './')
-└── work.txt                      # Original product & design specification
+├── tsconfig.json                 # Strict TypeScript config
+├── vite.config.ts                # Vite build config (base: './')
+└── work.txt                      # Original product specification
 ```
 
 ---
@@ -185,66 +183,42 @@ sarukulu/
 
 | Layer | Technology |
 | :--- | :--- |
-| **UI & Styling** | Semantic HTML5 + Custom CSS design tokens (Light & Dark) |
+| **UI & Styling** | Semantic HTML5 + Custom CSS tokens (Light & Dark) |
 | **Application Logic** | Vanilla TypeScript (strict mode, zero UI framework overhead) |
-| **Build Tool** | Vite |
-| **Local Database** | IndexedDB (with `localStorage` fallback) |
-| **Offline Support** | Service Worker (app-shell + font caching) |
-| **Installation** | Web App Manifest (`standalone`, portrait) |
+| **Android Packaging** | Capacitor 9 (`@capacitor/android`, `@capacitor/app`, `@capacitor/share`, `@capacitor/filesystem`) |
+| **Build Tool** | Vite 8 |
+| **Local Storage** | IndexedDB (with `localStorage` fallback) |
 | **Image Generation** | HTML5 Canvas API (multi-page PNG pagination) |
-| **Sharing** | Web Share API (with PNG download & clipboard fallback) |
+| **CI / CD** | GitHub Actions (Android APK, Signed Releases, GitHub Pages) |
 
 ---
 
 ## Local Development
 
-### Prerequisites
-- **Node.js** 18+ (tested on Node v24)
-- **npm**
-
-### Commands
-
 ```bash
-# 1. Clone the repository
+# Clone & install
 git clone https://github.com/rider9600/sarukulu.git
 cd sarukulu
-
-# 2. Install dependencies
 npm install
 
-# 3. Start local dev server (accessible on your LAN/phone)
+# Run local dev server (accessible on your LAN/phone)
 npm run dev
 
-# 4. Type-check and build production bundle into dist/
+# Build production web bundle & sync into Android project
 npm run build
-
-# 5. Preview the production build locally
-npm run preview
+npx cap sync android
 ```
 
-> **Windows PowerShell tip:** If `npm.ps1` is blocked by execution policy, use `npm.cmd` (e.g., `npm.cmd run dev`, `npm.cmd run build`).
-
----
-
-## Deployment
-
-Because the app is completely static (`base: './'`), deploying `dist/` to any HTTPS static host makes installation and WhatsApp image sharing work on mobile:
-
-- **GitHub Pages** — Serve the `dist/` folder from `gh-pages` or via a GitHub Actions workflow.
-- **Vercel / Netlify / Cloudflare Pages**
-  - Build command: `npm run build`
-  - Output directory: `dist`
+> **Windows PowerShell tip:** If `npm.ps1` is blocked by execution policy, use `npm.cmd` and `npx.cmd`.
 
 ---
 
 ## Roadmap
 
-- [x] **v1.0** — Core PWA, 12 categories / 118 bilingual items, brand preferences, quick quantities, smart recommendations, multi-page WhatsApp PNG/text sharing, History, Backup & Restore, Dark Mode, and **92 / 118** bundled WebP images.
-- [ ] **v1.1** — Complete the remaining **26 product images** (`Cleaning`, `Personal Care`, `Other Household`).
-- [ ] **v2.0** — Streamline bottom navigation (fewer tabs based on real family feedback) and optional Android Trusted Web Activity (TWA) packaging.
+- [x] **v1.0** — Standalone Capacitor Android APK, 3-tab merged UI, 12 categories / 118 bilingual items, brand preferences, quick quantities, scrollable recommendations on My List, multi-page native WhatsApp PNG/text sharing, History, Backup & Restore, Dark Mode, **92 / 118** bundled WebP images, and in-app update checker.
+- [ ] **v1.1** — Complete the remaining **26 product photos** (`Cleaning`, `Personal Care`, `Other Household`) and ship a permanently signed release APK.
+- [ ] **v1.2** — Further UX polish based on real household testing on Android.
 
 ---
 
-## License
-
-Private household project by [@rider9600](https://github.com/rider9600). Feel free to adapt it for personal family use.
+Private household project by [@rider9600](https://github.com/rider9600).
