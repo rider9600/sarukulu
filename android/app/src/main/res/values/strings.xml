@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mana Sarukulu</string>
+    <string name="title_activity_main">Mana Sarukulu</string>
+    <string name="package_name">in.manasarukulu.app</string>
+    <string name="custom_url_scheme">in.manasarukulu.app</string>
+</resources>

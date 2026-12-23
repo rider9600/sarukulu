@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { formatQty, formatShortDate, formatUnit } from './i18n';
 import type { LanguageMode, ListItem } from './types';
 
@@ -307,7 +310,55 @@ export function downloadBlobs(blobs: Blob[], baseName = 'mana-sarukulu-list') {
 
 export type ShareResult = 'shared' | 'downloaded' | 'copied' | 'cancelled' | 'error';
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image data'));
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const comma = result.indexOf(',');
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function shareImagesOrFallback(blobs: Blob[], lang: LanguageMode, items: ListItem[]): Promise<ShareResult> {
+  const title = lang === 'te' ? 'మన సరుకుల లిస్ట్' : 'Mana Sarukulu Shopping List';
+  const text = lang === 'te' ? 'మన సరుకుల లిస్ట్' : 'Shopping List';
+
+  // Native Android / iOS sharing via Capacitor
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const uris: string[] = [];
+      for (let idx = 0; idx < blobs.length; idx++) {
+        const base64Data = await blobToBase64(blobs[idx]);
+        const fileName =
+          blobs.length > 1
+            ? `mana-sarukulu-page-${idx + 1}.png`
+            : 'mana-sarukulu-list.png';
+        const saved = await Filesystem.writeFile({
+          path: fileName,
+          data: base64Data,
+          directory: Directory.Cache,
+        });
+        uris.push(saved.uri);
+      }
+      await Share.share({
+        title,
+        text,
+        files: uris,
+        dialogTitle: lang === 'te' ? 'వాట్సాప్‌లో షేర్ చేయండి' : 'Share Shopping List',
+      });
+      return 'shared';
+    } catch (err) {
+      if (String((err as Error)?.message || '').toLowerCase().includes('cancel')) {
+        return 'cancelled';
+      }
+      // Fall through to browser fallback below
+    }
+  }
+
   const files = blobs.map(
     (blob, idx) =>
       new File([blob], blobs.length > 1 ? `mana-sarukulu-page-${idx + 1}.png` : 'mana-sarukulu-list.png', {
@@ -318,8 +369,8 @@ export async function shareImagesOrFallback(blobs: Blob[], lang: LanguageMode, i
   if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
     try {
       await navigator.share({
-        title: lang === 'te' ? 'మన సరుకుల లిస్ట్' : 'Mana Sarukulu Shopping List',
-        text: lang === 'te' ? 'మన సరుకుల లిస్ట్' : 'Shopping List',
+        title,
+        text,
         files,
       });
       return 'shared';
@@ -335,6 +386,21 @@ export async function shareImagesOrFallback(blobs: Blob[], lang: LanguageMode, i
 }
 
 export async function shareTextOrFallback(text: string): Promise<ShareResult> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await Share.share({
+        title: 'Mana Sarukulu · మన సరుకులు',
+        text,
+        dialogTitle: 'Share Shopping List',
+      });
+      return 'shared';
+    } catch (err) {
+      if (String((err as Error)?.message || '').toLowerCase().includes('cancel')) {
+        return 'cancelled';
+      }
+    }
+  }
+
   if (navigator.share) {
     try {
       await navigator.share({

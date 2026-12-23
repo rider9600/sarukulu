@@ -1,3 +1,5 @@
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import './styles.css';
 import { CATEGORY_IMAGES, PRODUCT_IMAGES } from './data/images';
 import { buildBackup, loadAppData, parseBackup, saveAppData, type AppData } from './db';
@@ -14,7 +16,7 @@ import {
   t,
   tSub,
 } from './i18n';
-import { computeRecommendations, getFrequentProducts } from './recommendations';
+import { computeRecommendations } from './recommendations';
 import { buildShareText, downloadBlobs, generateListImages, shareImagesOrFallback, shareTextOrFallback } from './share';
 import type { Category, HistoryList, LanguageMode, Product, Screen, TextSize, ThemeMode, Unit } from './types';
 
@@ -26,7 +28,6 @@ let selectedCategoryId: string | null = null;
 let selectedHistoryId: string | null = null;
 let historySelection = new Set<string>();
 let homeSearch = '';
-let catSearch = '';
 let catProductSearch = '';
 let shareLang: LanguageMode = 'both';
 let shareBusy = false;
@@ -44,7 +45,7 @@ type ModalState =
   | { type: 'none' }
   | { type: 'onboarding' }
   | { type: 'clear-list' }
-  | { type: 'complete-trip'; mode: 'all' | 'purchased' }
+  | { type: 'complete-trip' }
   | { type: 'repeat-list'; listId: string }
   | { type: 'language' }
   | { type: 'text-size' }
@@ -60,6 +61,10 @@ let modal: ModalState = { type: 'none' };
 let toast: { message: string; actionLabel?: string; onAction?: () => void } | null = null;
 let toastTimer: number | undefined;
 let lastGeneratedBlobs: Blob[] = [];
+
+let lastRenderedScreen: Screen | null = null;
+let lastSheetOpen = false;
+let lastModalOpen = false;
 
 const appEl = document.getElementById('app')!;
 
@@ -268,14 +273,6 @@ function removeListItem(productId: string) {
   render();
 }
 
-function togglePurchased(productId: string) {
-  const item = data.activeList.find((i) => i.productId === productId);
-  if (!item) return;
-  item.purchased = !item.purchased;
-  void persist();
-  render();
-}
-
 function applyRepeatList(historyList: HistoryList, strategy: 'merge' | 'replace') {
   if (strategy === 'replace') {
     data.activeList = historyList.items.map((item) => ({
@@ -313,19 +310,15 @@ function renderBottomNav(): string {
   const showNav = currentScreen !== 'share' && currentScreen !== 'settings';
   if (!showNav) return '';
 
-  const isCat = currentScreen === 'catalogue' || currentScreen === 'category';
+  const isHome = currentScreen === 'home' || currentScreen === 'catalogue' || currentScreen === 'category';
   const isHist = currentScreen === 'history' || currentScreen === 'history-detail';
   const count = activeCount();
 
   return `
     <nav class="bottom-nav" aria-label="Primary navigation">
-      <button class="nav-item ${currentScreen === 'home' ? 'nav-item--active' : ''}" data-nav="home">
+      <button class="nav-item ${isHome ? 'nav-item--active' : ''}" data-nav="home">
         <span class="nav-item__icon-wrap">${icons.home}</span>
         <span>${t(lang(), 'Home', 'హోమ్')}</span>
-      </button>
-      <button class="nav-item ${isCat ? 'nav-item--active' : ''}" data-nav="catalogue">
-        <span class="nav-item__icon-wrap">${icons.search}</span>
-        <span>${t(lang(), 'Catalogue', 'కేటలాగ్')}</span>
       </button>
       <button class="nav-item ${currentScreen === 'mylist' ? 'nav-item--active' : ''}" data-nav="mylist">
         <span class="nav-item__icon-wrap">
@@ -357,11 +350,7 @@ function categoryImg(categoryId: string, explicit?: string): string | undefined 
 }
 
 function renderHome(): string {
-  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 15);
-  const frequent = getFrequentProducts(data.products, data.history, 6);
-  const recentAdded = [...data.activeList].sort((a, b) => b.addedAt - a.addedAt).slice(0, 5);
   const searchResults = homeSearch.trim() ? filterProducts(homeSearch) : [];
-  const count = activeCount();
 
   const greetingTitle =
     lang() === 'en' ? 'Hello! Welcome back ❤️' : 'నమస్కారం అమ్మా! ❤️';
@@ -427,223 +416,29 @@ function renderHome(): string {
         </section>
       `
           : `
-        <section class="active-card">
-          <div class="active-card__left">
-            <div class="active-card__icon">${icons.cart}</div>
-            <div>
-              <div class="active-card__label">${t(lang(), 'Current List', 'ప్రస్తుత లిస్ట్')}</div>
-              <div class="active-card__count">${count} ${count === 1 ? t(lang(), 'item', 'వస్తువు') : t(lang(), 'items', 'వస్తువులు')}</div>
-              <div class="active-card__hint">${
-                count > 0
-                  ? t(lang(), 'Saved locally · Ready to share', 'సేవ్ చేయబడింది · పంపడానికి సిద్ధం')
-                  : t(lang(), 'Start adding items for this trip', 'వస్తువులు జోడించడం ప్రారంభించండి')
-              }</div>
-            </div>
-          </div>
-          <button class="btn btn--primary btn--pill btn--sm" data-nav="mylist">
-            ${count > 0 ? t(lang(), 'View List', 'చూడండి') : t(lang(), 'Open', 'తెరువు')}
-            ${icons.arrowRight}
-          </button>
-        </section>
-
-        ${
-          recs.length > 0
-            ? `
-          <section>
-            <div class="section-head">
-              <h2 class="section-head__title">
-                <span class="section-head__spark">${icons.sparkle}</span>
-                ${t(lang(), 'You may have forgotten', 'మీరు మర్చిపోయి ఉండవచ్చు')}
-              </h2>
-              <button class="section-head__link" data-nav="catalogue">
-                ${t(lang(), 'See all', 'అన్నీ')} ${icons.chevronRight}
-              </button>
-            </div>
-            <div class="suggest-scroll">
-              ${recs
-                .map((rec) => {
-                  const n = productName(rec.product);
-                  return `
-                    <div class="suggest-card">
-                      <button class="suggest-card__dismiss" data-dismiss-rec="${rec.product.id}" aria-label="Dismiss ${escapeHtml(rec.product.nameEn)}">
-                        ${icons.close}
-                      </button>
-                      <div class="suggest-card__emoji">${renderThumb(productImg(rec.product.id, rec.product.image), rec.product.emoji, rec.product.nameEn)}</div>
-                      <div class="suggest-card__name">${escapeHtml(n.primary)}</div>
-                      ${n.secondary ? `<div class="suggest-card__sub">${escapeHtml(n.secondary)}</div>` : ''}
-                      <div class="suggest-card__meta">${rec.count}× · ${formatQtyUnit(rec.lastQty, rec.lastUnit, lang())}</div>
-                      <button class="btn btn--soft btn--sm" style="padding:5px 10px;font-size:0.75rem" data-quick-add="${rec.product.id}" data-qty="${rec.lastQty}" data-unit="${rec.lastUnit}" data-note="${escapeHtml(rec.lastNote)}">
-                        ${t(lang(), 'Add', 'జోడించు')} +
-                      </button>
-                    </div>
-                  `;
-                })
-                .join('')}
-            </div>
-          </section>
-        `
-            : ''
-        }
-
-        <section>
+        <section id="home-categories">
           <div class="section-head">
-            <h2 class="section-head__title">${t(lang(), 'Quick Actions', 'త్వరిత చర్యలు')}</h2>
+            <h2 class="section-head__title">${t(lang(), 'Categories', 'విభాగాలు')}</h2>
+            <button class="btn btn--soft btn--sm" data-open-modal="add-custom-product">+ ${t(lang(), 'Custom', 'కొత్తవి')}</button>
           </div>
-          <div class="quick-grid">
-            <button class="quick-tile" data-nav="catalogue">
-              <div class="quick-tile__icon">${icons.basket}</div>
-              <span class="quick-tile__label">${t(lang(), 'Add Groceries', 'సరుకులు జోడించు')}</span>
-            </button>
-            <button class="quick-tile" data-nav="mylist">
-              <div class="quick-tile__icon">${icons.check}</div>
-              <span class="quick-tile__label">${t(lang(), 'Check List', 'లిస్ట్ చూడు')}</span>
-            </button>
-            <button class="quick-tile" data-nav="history">
-              <div class="quick-tile__icon">${icons.history}</div>
-              <span class="quick-tile__label">${t(lang(), 'Previous List', 'పాత లిస్ట్')}</span>
-            </button>
-          </div>
-        </section>
-
-        ${
-          frequent.length > 0
-            ? `
-          <section>
-            <div class="section-head">
-              <h2 class="section-head__title">${t(lang(), 'Frequently Bought', 'తరచుగా కొనేవి')}</h2>
-            </div>
-            <div class="chip-row">
-              ${frequent
-                .map(
-                  (p) => `
-                  <button class="prod-chip" data-open-sheet="${p.id}">
-                    <span class="prod-chip__emoji">${renderThumb(productImg(p.id, p.image), p.emoji, p.nameEn, 'prod-chip__img')}</span>
-                    <span>${escapeHtml(lang() === 'en' ? p.nameEn : p.nameTe)}</span>
-                    <span class="prod-chip__plus">+</span>
+          <div class="cat-grid">
+            ${data.categories
+              .slice()
+              .sort((a, b) => a.sortOrder - b.sortOrder)
+              .map((c) => {
+                const n = categoryName(c);
+                return `
+                  <button class="cat-card" data-open-cat="${c.id}">
+                    <div class="cat-card__thumb" style="background:${c.tint}">${renderThumb(categoryImg(c.id, c.image), c.icon, c.nameEn)}</div>
+                    <div class="cat-card__te">${escapeHtml(n.primary)}</div>
+                    ${n.secondary ? `<div class="cat-card__en">${escapeHtml(n.secondary)}</div>` : ''}
                   </button>
-                `
-                )
-                .join('')}
-            </div>
-          </section>
-        `
-            : ''
-        }
-
-        ${
-          recentAdded.length > 0
-            ? `
-          <section>
-            <div class="section-head">
-              <h2 class="section-head__title">${t(lang(), 'Recently Added', 'ఇటీవల జోడించినవి')}</h2>
-            </div>
-            <div class="chip-row">
-              ${recentAdded
-                .map(
-                  (item) => `
-                  <button class="prod-chip" data-nav="mylist">
-                    <span class="prod-chip__emoji">${renderThumb(productImg(item.productId), item.emoji, item.nameEn, 'prod-chip__img')}</span>
-                    <span>${escapeHtml(lang() === 'en' ? item.nameEn : item.nameTe)} · ${formatQtyUnit(item.qty, item.unit, lang())}</span>
-                  </button>
-                `
-                )
-                .join('')}
-            </div>
-          </section>
-        `
-            : ''
-        }
-      `
-      }
-    </main>
-  `;
-}
-
-function renderCatalogue(): string {
-  const q = catSearch.trim().toLowerCase();
-  const filteredCats = data.categories
-    .slice()
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .filter((c) => {
-      if (!q) return true;
-      return c.nameEn.toLowerCase().includes(q) || c.nameTe.toLowerCase().includes(q);
-    });
-
-  const matchingProducts = q ? filterProducts(catSearch) : [];
-
-  return `
-    <main class="screen">
-      <header class="page-header">
-        <button class="icon-btn" data-nav="home" aria-label="Back">${icons.back}</button>
-        <div class="page-header__title-wrap">
-          <h1 class="page-header__title">${t(lang(), 'Categories', 'విభాగాలు')}</h1>
-        </div>
-        <button class="btn btn--soft btn--sm" data-open-modal="add-custom-product">+ ${t(lang(), 'Custom', 'కొత్తవి')}</button>
-      </header>
-
-      <div class="search-bar">
-        ${icons.search}
-        <input
-          id="cat-search-input"
-          type="search"
-          placeholder="${t(lang(), 'Search categories or products...', 'విభాగం లేదా వస్తువు వెతకండి...')}"
-          value="${escapeHtml(catSearch)}"
-          autocomplete="off"
-        />
-        ${
-          catSearch
-            ? `<button class="search-clear" data-clear-search="cat" aria-label="Clear search">${icons.close}</button>`
-            : ''
-        }
-      </div>
-
-      ${
-        filteredCats.length > 0
-          ? `
-        <div class="cat-grid">
-          ${filteredCats
-            .map((c) => {
-              const n = categoryName(c);
-              return `
-                <button class="cat-card" data-open-cat="${c.id}">
-                  <div class="cat-card__thumb" style="background:${c.tint}">${renderThumb(categoryImg(c.id, c.image), c.icon, c.nameEn)}</div>
-                  <div class="cat-card__te">${escapeHtml(n.primary)}</div>
-                  ${n.secondary ? `<div class="cat-card__en">${escapeHtml(n.secondary)}</div>` : ''}
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-      `
-          : ''
-      }
-
-      ${
-        q && matchingProducts.length > 0
-          ? `
-        <section style="margin-top:16px">
-          <div class="section-head">
-            <h2 class="section-head__title">${t(lang(), 'Matching Products', 'సరిపోయే వస్తువులు')}</h2>
-          </div>
-          <div class="product-list">
-            ${matchingProducts.map((p) => renderProductRow(p)).join('')}
+                `;
+              })
+              .join('')}
           </div>
         </section>
       `
-          : ''
-      }
-
-      ${
-        q && filteredCats.length === 0 && matchingProducts.length === 0
-          ? `
-        <div class="empty-state">
-          <div class="empty-state__emoji">🧺</div>
-          <p class="empty-state__title">${t(lang(), 'Nothing found', 'ఏమీ దొరకలేదు')}</p>
-          <p class="empty-state__text">${t(lang(), 'You can add this item as a custom product.', 'దీనిని కొత్త వస్తువుగా జోడించవచ్చు.')}</p>
-          <button class="btn btn--primary btn--sm" data-open-modal="add-custom-product">+ ${t(lang(), 'Add Custom Product', 'కొత్త వస్తువు జోడించు')}</button>
-        </div>
-      `
-          : ''
       }
     </main>
   `;
@@ -674,16 +469,15 @@ function renderProductRow(p: Product): string {
 
 function renderCategoryScreen(): string {
   const cat = selectedCategoryId ? findCategory(selectedCategoryId) : undefined;
-  if (!cat) return renderCatalogue();
+  if (!cat) return renderHome();
 
   const n = categoryName(cat);
   const prods = filterProducts(catProductSearch, cat.id);
-  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 10);
 
   return `
     <main class="screen">
       <header class="page-header">
-        <button class="icon-btn" data-nav="catalogue" aria-label="Back">${icons.back}</button>
+        <button class="icon-btn" data-nav="home" aria-label="Back">${icons.back}</button>
         <div class="page-header__title-wrap">
           <h1 class="page-header__title">${escapeHtml(n.primary)}</h1>
           ${n.secondary ? `<p class="page-header__subtitle">${escapeHtml(n.secondary)}</p>` : ''}
@@ -718,33 +512,6 @@ function renderCategoryScreen(): string {
               ${prods.map((p) => renderProductRow(p)).join('')}
             </div>`
       }
-
-      ${
-        recs.length > 0
-          ? `
-        <div class="inline-suggest-scroll" aria-label="Suggestions">
-          ${recs
-            .map(
-              (rec) => `
-            <div class="inline-suggest">
-              <div class="inline-suggest__left">
-                <div class="inline-suggest__bulb">${icons.bulb}</div>
-                <div style="min-width:0">
-                  <div class="inline-suggest__label">${t(lang(), 'You may also like:', 'మీరు ఇది కూడా కొనవచ్చు:')}</div>
-                  <div class="inline-suggest__name">${escapeHtml(rec.product.nameTe)} (${escapeHtml(rec.product.nameEn)})</div>
-                </div>
-              </div>
-              <button class="btn btn--primary btn--sm" data-quick-add="${rec.product.id}" data-qty="${rec.lastQty}" data-unit="${rec.lastUnit}" data-note="${escapeHtml(rec.lastNote)}">
-                ${t(lang(), 'Add', 'జోడించు')} +
-              </button>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      `
-          : ''
-      }
     </main>
   `;
 }
@@ -773,9 +540,9 @@ function renderMyList(): string {
         <div class="empty-state">
           <div class="empty-state__emoji">🛒</div>
           <h2 class="empty-state__title">${t(lang(), 'Your list is empty', 'మీ లిస్ట్ ఖాళీగా ఉంది')}</h2>
-          <p class="empty-state__text">${t(lang(), 'Add groceries from the Catalogue or repeat a previous list.', 'కేటలాగ్ నుండి సరుకులు జోడించండి లేదా పాత లిస్ట్‌ను మళ్లీ వాడండి.')}</p>
+          <p class="empty-state__text">${t(lang(), 'Add groceries from Home or repeat a previous list.', 'హోమ్ నుండి సరుకులు జోడించండి లేదా పాత లిస్ట్‌ను మళ్లీ వాడండి.')}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-            <button class="btn btn--primary btn--sm" data-nav="catalogue">${t(lang(), 'Browse Catalogue', 'కేటలాగ్ చూడండి')}</button>
+            <button class="btn btn--primary btn--sm" data-nav="home">${t(lang(), 'Browse Items', 'సరుకులు చూడండి')}</button>
             <button class="btn btn--soft btn--sm" data-nav="history">${t(lang(), 'Previous Lists', 'పాత లిస్ట్‌లు')}</button>
           </div>
         </div>
@@ -786,10 +553,7 @@ function renderMyList(): string {
             .map((item) => {
               const n = productName(item);
               return `
-                <div class="list-row ${item.purchased ? 'list-row--purchased' : ''}">
-                  <button class="check-btn ${item.purchased ? 'check-btn--checked' : ''}" data-toggle-check="${item.productId}" aria-label="Mark purchased">
-                    ${icons.check}
-                  </button>
+                <div class="list-row">
                   <div class="list-row__thumb">${renderThumb(productImg(item.productId), item.emoji, item.nameEn)}</div>
                   <div class="list-row__info" data-edit-item="${item.productId}">
                     <div class="list-row__name">${escapeHtml(n.primary)}</div>
@@ -810,7 +574,7 @@ function renderMyList(): string {
 
         <div class="list-summary">
           <span>${t(lang(), 'Total Items', 'మొత్తం వస్తువులు')}: ${items.length}</span>
-          <button class="section-head__link" data-nav="catalogue">+ ${t(lang(), 'Add more', 'మరిన్ని')}</button>
+          <button class="section-head__link" data-nav="home">+ ${t(lang(), 'Add more', 'మరిన్ని')}</button>
         </div>
 
         <div class="list-actions">
@@ -1327,20 +1091,11 @@ function renderModal(): string {
   }
 
   if (modal.type === 'complete-trip') {
-    const purchasedCount = data.activeList.filter((i) => i.purchased).length;
     return `
       <div class="backdrop backdrop--center" id="modal-backdrop">
         <div class="modal" role="dialog" aria-modal="true">
           <h2 class="modal__title">${t(lang(), 'Complete shopping trip?', 'కొనుగోలు పూర్తయిందా?')}</h2>
-          <p class="modal__text">${t(lang(), 'This saves the trip to History and clears your active list.', 'ఈ లిస్ట్ చరిత్రలో సేవ్ అయి, ప్రస్తుత లిస్ట్ ఖాళీ అవుతుంది.')}</p>
-          <label class="radio-option">
-            <input type="radio" name="trip-mode" value="all" ${modal.mode === 'all' ? 'checked' : ''} />
-            <span>${t(lang(), `Save all items (${data.activeList.length})`, `అన్ని వస్తువులు సేవ్ చేయండి (${data.activeList.length})`)}</span>
-          </label>
-          <label class="radio-option" style="${purchasedCount === 0 ? 'opacity:0.5' : ''}">
-            <input type="radio" name="trip-mode" value="purchased" ${modal.mode === 'purchased' ? 'checked' : ''} ${purchasedCount === 0 ? 'disabled' : ''} />
-            <span>${t(lang(), `Purchased items only (${purchasedCount})`, `కొన్న వస్తువులు మాత్రమే (${purchasedCount})`)}</span>
-          </label>
+          <p class="modal__text">${t(lang(), `Save all ${data.activeList.length} items to History and clear your active list?`, `మొత్తం ${data.activeList.length} వస్తువులను చరిత్రలో సేవ్ చేసి, ప్రస్తుత లిస్ట్ క్లియర్ చేయాలా?`)}</p>
           <div class="modal__actions" style="margin-top:14px">
             <button class="btn btn--outline" data-close-modal="1">${t(lang(), 'Cancel', 'రద్దు')}</button>
             <button class="btn btn--primary" id="confirm-complete-trip">${t(lang(), 'Save & Clear', 'సేవ్ & క్లియర్')}</button>
@@ -1630,6 +1385,13 @@ function renderToast(): string {
 function render() {
   applyThemeAndScale();
 
+  const screenChanged = lastRenderedScreen !== null && lastRenderedScreen !== currentScreen;
+  const sheetJustOpened = Boolean(sheet) && !lastSheetOpen;
+  const modalJustOpened = modal.type !== 'none' && !lastModalOpen;
+  const savedScrollY = window.scrollY;
+  const savedSuggestScroll =
+    appEl.querySelector<HTMLElement>('.inline-suggest-scroll')?.scrollLeft ?? 0;
+
   // Preserve active input focus/caret for search inputs
   const activeId = document.activeElement?.id;
   const selStart = (document.activeElement as HTMLInputElement | null)?.selectionStart ?? null;
@@ -1640,7 +1402,7 @@ function render() {
       bodyHtml = renderHome();
       break;
     case 'catalogue':
-      bodyHtml = renderCatalogue();
+      bodyHtml = renderHome();
       break;
     case 'category':
       bodyHtml = renderCategoryScreen();
@@ -1663,7 +1425,30 @@ function render() {
   }
 
   appEl.innerHTML = bodyHtml + renderBottomNav() + renderAddSheet() + renderModal() + renderToast();
+
+  if (screenChanged) {
+    appEl.querySelector('.screen')?.classList.add('screen--enter');
+  }
+  if (sheetJustOpened) {
+    appEl.querySelector('#sheet-backdrop')?.classList.add('backdrop--enter');
+    appEl.querySelector('.sheet')?.classList.add('sheet--enter');
+  }
+  if (modalJustOpened) {
+    appEl.querySelector('#modal-backdrop')?.classList.add('backdrop--enter');
+    appEl.querySelector('.modal')?.classList.add('modal--enter');
+  }
+
+  lastRenderedScreen = currentScreen;
+  lastSheetOpen = Boolean(sheet);
+  lastModalOpen = modal.type !== 'none';
+
   bindEvents();
+
+  if (!screenChanged) {
+    if (savedScrollY > 0) window.scrollTo(0, savedScrollY);
+    const suggestEl = appEl.querySelector<HTMLElement>('.inline-suggest-scroll');
+    if (suggestEl && savedSuggestScroll > 0) suggestEl.scrollLeft = savedSuggestScroll;
+  }
 
   if (activeId && ['home-search-input', 'cat-search-input', 'cat-prod-search-input'].includes(activeId)) {
     const el = document.getElementById(activeId) as HTMLInputElement | null;
@@ -1697,13 +1482,6 @@ function bindEvents() {
       render();
     });
   }
-  const catInput = document.getElementById('cat-search-input') as HTMLInputElement | null;
-  if (catInput) {
-    catInput.addEventListener('input', () => {
-      catSearch = catInput.value;
-      render();
-    });
-  }
   const catProdInput = document.getElementById('cat-prod-search-input') as HTMLInputElement | null;
   if (catProdInput) {
     catProdInput.addEventListener('input', () => {
@@ -1716,7 +1494,6 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       const which = btn.dataset.clearSearch;
       if (which === 'home') homeSearch = '';
-      if (which === 'cat') catSearch = '';
       if (which === 'catprod') catProductSearch = '';
       render();
     });
@@ -1778,10 +1555,6 @@ function bindEvents() {
   });
 
   // List controls
-  appEl.querySelectorAll<HTMLElement>('[data-toggle-check]').forEach((btn) => {
-    btn.addEventListener('click', () => togglePurchased(btn.dataset.toggleCheck!));
-  });
-
   appEl.querySelectorAll<HTMLElement>('[data-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const dir = parseInt(btn.dataset.step!, 10) as -1 | 1;
@@ -2058,7 +1831,7 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       const m = btn.dataset.openModal!;
       if (m === 'clear-list') modal = { type: 'clear-list' };
-      else if (m === 'complete-trip') modal = { type: 'complete-trip', mode: 'all' };
+      else if (m === 'complete-trip') modal = { type: 'complete-trip' };
       else if (m === 'language') modal = { type: 'language' };
       else if (m === 'text-size') modal = { type: 'text-size' };
       else if (m === 'theme') modal = { type: 'theme' };
@@ -2111,25 +1884,15 @@ function bindEvents() {
   }
 
   // Complete trip
-  appEl.querySelectorAll<HTMLInputElement>('input[name="trip-mode"]').forEach((r) => {
-    r.addEventListener('change', () => {
-      if (modal.type === 'complete-trip') {
-        modal.mode = r.value as 'all' | 'purchased';
-      }
-    });
-  });
   const confirmComplete = document.getElementById('confirm-complete-trip');
   if (confirmComplete && modal.type === 'complete-trip') {
     confirmComplete.addEventListener('click', () => {
-      const mode = modal.type === 'complete-trip' ? modal.mode : 'all';
-      const itemsToSave =
-        mode === 'purchased' ? data.activeList.filter((i) => i.purchased) : [...data.activeList];
-      if (itemsToSave.length > 0) {
+      if (data.activeList.length > 0) {
         data.history.unshift({
           id: `trip-${Date.now()}`,
           title: t(lang(), 'Grocery Trip', 'సరుకుల కొనుగోలు'),
           createdAt: Date.now(),
-          items: itemsToSave.map((i) => ({ ...i })),
+          items: data.activeList.map((i) => ({ ...i })),
         });
       }
       data.activeList = [];
@@ -2311,8 +2074,30 @@ async function boot() {
   }
   render();
 
-  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  if ('serviceWorker' in navigator && import.meta.env.PROD && !Capacitor.isNativePlatform()) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => undefined);
+  }
+
+  if (Capacitor.isNativePlatform()) {
+    void CapApp.addListener('backButton', () => {
+      if (sheet) {
+        sheet = null;
+        render();
+      } else if (modal.type !== 'none' && modal.type !== 'onboarding') {
+        modal = { type: 'none' };
+        render();
+      } else if (currentScreen === 'category') {
+        navigate('home');
+      } else if (currentScreen === 'history-detail') {
+        navigate('history');
+      } else if (currentScreen === 'share') {
+        navigate('mylist');
+      } else if (currentScreen !== 'home') {
+        navigate('home');
+      } else {
+        void CapApp.exitApp();
+      }
+    });
   }
 }
 
