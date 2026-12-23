@@ -342,7 +342,7 @@ function renderBottomNav(): string {
 }
 
 function renderHome(): string {
-  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 8);
+  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 15);
   const frequent = getFrequentProducts(data.products, data.history, 6);
   const recentAdded = [...data.activeList].sort((a, b) => b.addedAt - a.addedAt).slice(0, 5);
   const searchResults = homeSearch.trim() ? filterProducts(homeSearch) : [];
@@ -453,11 +453,11 @@ function renderHome(): string {
                       <button class="suggest-card__dismiss" data-dismiss-rec="${rec.product.id}" aria-label="Dismiss ${escapeHtml(rec.product.nameEn)}">
                         ${icons.close}
                       </button>
-                      <div class="suggest-card__emoji">${rec.product.emoji}</div>
+                      <div class="suggest-card__emoji">${rec.product.image ? `<img class="icon-img" src="${escapeHtml(rec.product.image)}" alt="${escapeHtml(rec.product.nameEn)}" />` : rec.product.emoji}</div>
                       <div class="suggest-card__name">${escapeHtml(n.primary)}</div>
                       ${n.secondary ? `<div class="suggest-card__sub">${escapeHtml(n.secondary)}</div>` : ''}
-                      <div class="suggest-card__meta">${rec.count} ${rec.count === 1 ? t(lang(), 'list', 'లిస్ట్') : t(lang(), 'lists', 'లిస్ట్‌లు')} · ${formatQtyUnit(rec.lastQty, rec.lastUnit, lang())}</div>
-                      <button class="btn btn--soft btn--sm" data-quick-add="${rec.product.id}" data-qty="${rec.lastQty}" data-unit="${rec.lastUnit}" data-note="${escapeHtml(rec.lastNote)}">
+                      <div class="suggest-card__meta">${rec.count}× · ${formatQtyUnit(rec.lastQty, rec.lastUnit, lang())}</div>
+                      <button class="btn btn--soft btn--sm" style="padding:5px 10px;font-size:0.75rem" data-quick-add="${rec.product.id}" data-qty="${rec.lastQty}" data-unit="${rec.lastUnit}" data-note="${escapeHtml(rec.lastNote)}">
                         ${t(lang(), 'Add', 'జోడించు')} +
                       </button>
                     </div>
