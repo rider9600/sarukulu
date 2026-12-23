@@ -24,16 +24,16 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Accept Android SDK licenses & install required platform
+      - name: Accept Android SDK licenses & install API 37 platform
         run: |
           SDK_MANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
           if [ -z "$SDK_MANAGER" ]; then
@@ -41,7 +41,15 @@ jobs:
           fi
           echo "Using sdkmanager: $SDK_MANAGER"
           yes | "$SDK_MANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDK_MANAGER" "platform-tools" "platforms;android-37" || true
+          "$SDK_MANAGER" "platform-tools" || true
+          PLATFORM_PKG="$("$SDK_MANAGER" --list 2>/dev/null | awk '{print $1}' | grep -E '^platforms;android-37(\.0)?$' | sort -V | tail -n 1 || true)"
+          if [ -n "$PLATFORM_PKG" ]; then
+            echo "Installing $PLATFORM_PKG"
+            "$SDK_MANAGER" "$PLATFORM_PKG"
+          else
+            echo "Checking installed/available android-36/37 platforms:"
+            "$SDK_MANAGER" --list 2>/dev/null | grep -E 'platforms;android-3[5-9]' | head -n 20 || true
+          fi
 
       - name: Install dependencies
         run: npm ci
