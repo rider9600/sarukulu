@@ -34,6 +34,7 @@ interface SheetState {
   product: Product;
   qty: number;
   unit: Unit;
+  brand: string;
   note: string;
   isEditingExisting: boolean;
 }
@@ -139,24 +140,35 @@ function filterProducts(query: string, categoryId?: string): Product[] {
 
 /* ---------------- Cart / List Operations ---------------- */
 
-function upsertListItem(product: Product, qty: number, unit: Unit, note: string, mode: 'merge' | 'replace' = 'merge') {
+function upsertListItem(
+  product: Product,
+  qty: number,
+  unit: Unit,
+  note: string,
+  mode: 'merge' | 'replace' = 'merge',
+  brand = ''
+) {
   const existing = data.activeList.find((i) => i.productId === product.id);
   const cleanQty = Math.max(0.1, Math.round(qty * 100) / 100);
   const cleanNote = note.trim();
+  const cleanBrand = brand.trim();
 
   if (existing) {
     if (mode === 'replace') {
       existing.qty = cleanQty;
       existing.unit = unit;
+      existing.brand = cleanBrand;
       existing.note = cleanNote;
     } else if (existing.unit === unit) {
-      // Decision 4: when units match, add quantity; preserve note unless new non-empty note given
+      // Decision 4: when units match, add quantity; preserve note/brand unless new non-empty value given
       existing.qty = Math.round((existing.qty + cleanQty) * 100) / 100;
+      if (cleanBrand) existing.brand = cleanBrand;
       if (cleanNote) existing.note = cleanNote;
     } else {
       // Different unit: update to new qty & unit
       existing.qty = cleanQty;
       existing.unit = unit;
+      if (cleanBrand) existing.brand = cleanBrand;
       if (cleanNote) existing.note = cleanNote;
     }
     existing.purchased = false;
@@ -169,6 +181,7 @@ function upsertListItem(product: Product, qty: number, unit: Unit, note: string,
       categoryId: product.categoryId,
       qty: cleanQty,
       unit,
+      brand: cleanBrand,
       note: cleanNote,
       purchased: false,
       addedAt: Date.now(),
@@ -180,7 +193,7 @@ function upsertListItem(product: Product, qty: number, unit: Unit, note: string,
   void persist();
 }
 
-function openAddSheet(product: Product, preset?: { qty: number; unit: Unit; note: string }) {
+function openAddSheet(product: Product, preset?: { qty: number; unit: Unit; note: string; brand?: string }) {
   const existing = data.activeList.find((i) => i.productId === product.id);
   const last = preset ?? getLastUsed(product.id);
   if (existing) {
@@ -188,6 +201,7 @@ function openAddSheet(product: Product, preset?: { qty: number; unit: Unit; note
       product,
       qty: existing.qty,
       unit: existing.unit,
+      brand: existing.brand || '',
       note: existing.note,
       isEditingExisting: true,
     };
@@ -196,6 +210,7 @@ function openAddSheet(product: Product, preset?: { qty: number; unit: Unit; note
       product,
       qty: last.qty,
       unit: last.unit,
+      brand: preset?.brand || '',
       note: last.note,
       isEditingExisting: false,
     };
@@ -204,6 +219,7 @@ function openAddSheet(product: Product, preset?: { qty: number; unit: Unit; note
       product,
       qty: product.defaultQty,
       unit: product.defaultUnit,
+      brand: '',
       note: '',
       isEditingExisting: false,
     };
@@ -755,7 +771,7 @@ function renderMyList(): string {
                   <div class="list-row__info" data-edit-item="${item.productId}">
                     <div class="list-row__name">${escapeHtml(n.primary)}</div>
                     ${n.secondary ? `<div class="list-row__sub">${escapeHtml(n.secondary)}</div>` : ''}
-                    ${item.note ? `<div class="list-row__note">${escapeHtml(item.note)}</div>` : ''}
+                    ${item.brand ? `<span class="brand-badge">${escapeHtml(item.brand)}</span>` : ''}${item.note ? `<div class="list-row__note">${escapeHtml(item.note)}</div>` : ''}
                   </div>
                   <div class="stepper">
                     <button class="stepper__btn" data-step="-1" data-item-id="${item.productId}" aria-label="Decrease quantity">${icons.minus}</button>
@@ -905,7 +921,7 @@ function renderHistoryDetail(): string {
                 <div class="list-row__info">
                   <div class="list-row__name">${escapeHtml(n.primary)}</div>
                   ${n.secondary ? `<div class="list-row__sub">${escapeHtml(n.secondary)}</div>` : ''}
-                  ${item.note ? `<div class="list-row__note">${escapeHtml(item.note)}</div>` : ''}
+                  ${item.brand ? `<span class="brand-badge">${escapeHtml(item.brand)}</span>` : ''}${item.note ? `<div class="list-row__note">${escapeHtml(item.note)}</div>` : ''}
                 </div>
                 <strong style="color:var(--primary);font-size:0.88rem">${formatQtyUnit(item.qty, item.unit, lang())}</strong>
               </button>
@@ -989,7 +1005,7 @@ function renderShare(): string {
                   <tr>
                     <td>
                       ${escapeHtml(label)}
-                      ${item.note ? `<span class="doc-note">${escapeHtml(item.note)}</span>` : ''}
+                      ${item.brand || item.note ? `<span class="doc-note">${escapeHtml([item.brand, item.note].filter(Boolean).join(' · '))}</span>` : ''}
                     </td>
                     <td>${formatQty(item.qty)} ${formatUnit(item.unit, shareLang)}</td>
                   </tr>
@@ -1197,9 +1213,29 @@ function renderAddSheet(): string {
           </select>
         </div>
 
+        <label class="field-label">${t(lang(), 'Brand (optional)', 'బ్రాండ్ (ఐచ్ఛికం)')}</label>
+        <div class="brand-chips">
+          <button type="button" class="brand-chip ${!sheet.brand ? 'brand-chip--active' : ''}" data-pick-brand="">
+            ${t(lang(), 'Any', 'ఏదైనా')}
+          </button>
+          ${(product.brands || [])
+            .map(
+              (b) => `
+              <button type="button" class="brand-chip ${sheet!.brand === b ? 'brand-chip--active' : ''}" data-pick-brand="${escapeHtml(b)}">
+                ${escapeHtml(b)}
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+        <div class="brand-add-row">
+          <input class="text-input" id="sheet-new-brand" type="text" placeholder="${t(lang(), 'Add custom brand (saves for later)...', 'కొత్త బ్రాండ్ పేరు జోడించండి...')}" />
+          <button type="button" class="btn btn--soft btn--sm" id="sheet-add-brand-btn">+ ${t(lang(), 'Save', 'సేవ్')}</button>
+        </div>
+
         <div class="form-field">
           <label class="field-label" for="sheet-note">${t(lang(), 'Note (optional)', 'గమనిక (ఐచ్ఛికం)')}</label>
-          <input class="text-input" id="sheet-note" type="text" placeholder="${t(lang(), 'e.g., Sona Masoori, Freedom brand...', 'ఉదా: సోనా మసూరి, బ్రాండ్ పేరు...')}" value="${escapeHtml(note)}" />
+          <input class="text-input" id="sheet-note" type="text" placeholder="${t(lang(), 'e.g., pack size, fresh, loose...', 'ఉదా: ప్యాక్ సైజ్, తాజాది...')}" value="${escapeHtml(note)}" />
         </div>
 
         <button class="btn btn--primary btn--block" id="sheet-submit">
@@ -1458,6 +1494,10 @@ function renderModal(): string {
                   ${UNIT_OPTIONS.map((u) => `<option value="${u.value}">${u.en}</option>`).join('')}
                 </select>
               </div>
+            </div>
+            <div class="form-field">
+              <label class="field-label">${t(lang(), 'Preferred Brands (optional, comma-separated)', 'బ్రాండ్‌లు (ఐచ్ఛికం)')}</label>
+              <input class="text-input" name="brands" placeholder="e.g., Lalitha, Aashirvaad, MTR" />
             </div>
             <div class="form-field">
               <label class="field-label">Emoji</label>
@@ -1931,6 +1971,37 @@ function bindEvents() {
       if (sheetQtyInput) sheetQtyInput.value = formatQty(sheet.qty);
     });
   }
+  appEl.querySelectorAll<HTMLElement>('[data-pick-brand]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!sheet) return;
+      const picked = btn.dataset.pickBrand || '';
+      sheet.brand = sheet.brand === picked ? '' : picked;
+      render();
+    });
+  });
+
+  const addBrandBtn = document.getElementById('sheet-add-brand-btn');
+  const newBrandInput = document.getElementById('sheet-new-brand') as HTMLInputElement | null;
+  if (addBrandBtn && newBrandInput && sheet) {
+    addBrandBtn.addEventListener('click', () => {
+      if (!sheet) return;
+      const val = newBrandInput.value.trim();
+      if (!val) return;
+      const targetProd = data.products.find((p) => p.id === sheet!.product.id);
+      if (targetProd) {
+        if (!targetProd.brands) targetProd.brands = [];
+        if (!targetProd.brands.includes(val)) {
+          targetProd.brands.push(val);
+        }
+        sheet.product = targetProd;
+      }
+      sheet.brand = val;
+      void persist();
+      render();
+      showToast(`${t(lang(), 'Brand saved', 'బ్రాండ్ సేవ్ అయింది')}: ${val}`);
+    });
+  }
+
   const sheetSubmit = document.getElementById('sheet-submit');
   if (sheetSubmit && sheet) {
     sheetSubmit.addEventListener('click', () => {
@@ -1938,9 +2009,10 @@ function bindEvents() {
       const q = parseFloat(sheetQtyInput?.value || '') || sheet.qty;
       const u = (sheetUnitSelect?.value as Unit) || sheet.unit;
       const note = sheetNoteInput?.value ?? sheet.note;
+      const brand = sheet.brand || '';
       const wasEditing = sheet.isEditingExisting;
       const prod = sheet.product;
-      upsertListItem(prod, q, u, note, wasEditing ? 'replace' : 'merge');
+      upsertListItem(prod, q, u, note, wasEditing ? 'replace' : 'merge', brand);
       sheet = null;
       showToast(
         wasEditing
@@ -2100,6 +2172,11 @@ function bindEvents() {
       const qty = Math.max(0.1, parseFloat(String(fd.get('qty') || '1')) || 1);
       const unit = (fd.get('unit') as Unit) || 'pkt';
       const emoji = String(fd.get('emoji') || '🛍️').trim() || '🛍️';
+      const brandsRaw = String(fd.get('brands') || '');
+      const brands = brandsRaw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
 
       const newProd: Product = {
         id: `custom-${Date.now()}`,
@@ -2109,6 +2186,7 @@ function bindEvents() {
         emoji,
         defaultQty: qty,
         defaultUnit: unit,
+        brands: brands.length > 0 ? brands : undefined,
         isCustom: true,
       };
       data.products.unshift(newProd);

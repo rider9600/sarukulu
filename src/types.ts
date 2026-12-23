@@ -41,6 +41,7 @@ export interface Product {
   image?: string;
   defaultQty: number;
   defaultUnit: Unit;
+  brands?: string[];
   isCustom?: boolean;
   keywords?: string[];
 }
@@ -53,6 +54,7 @@ export interface ListItem {
   categoryId: string;
   qty: number;
   unit: Unit;
+  brand?: string;
   note: string;
   purchased: boolean;
   addedAt: number;

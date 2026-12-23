@@ -84,9 +84,17 @@ async function idbSet<T>(key: string, value: T): Promise<boolean> {
 }
 
 function mergeNewSeedProducts(existing: Product[]): Product[] {
-  const existingIds = new Set(existing.map((p) => p.id));
+  const seedMap = new Map(SEED_PRODUCTS.map((p) => [p.id, p]));
+  const updated = existing.map((p) => {
+    const seed = seedMap.get(p.id);
+    if (seed && (!p.brands || p.brands.length === 0) && seed.brands && seed.brands.length > 0) {
+      return { ...p, brands: [...seed.brands] };
+    }
+    return p;
+  });
+  const existingIds = new Set(updated.map((p) => p.id));
   const extras = SEED_PRODUCTS.filter((p) => !existingIds.has(p.id)).map((p) => ({ ...p }));
-  return extras.length > 0 ? [...existing, ...extras] : existing;
+  return extras.length > 0 ? [...updated, ...extras] : updated;
 }
 
 export async function loadAppData(): Promise<AppData> {

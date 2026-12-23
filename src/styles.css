@@ -1599,6 +1599,62 @@ select:focus-visible {
   display: block;
 }
 
+.brand-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.brand-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 130ms ease;
+}
+
+.brand-chip:hover {
+  border-color: var(--primary);
+}
+
+.brand-chip--active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.brand-add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.brand-add-row .text-input {
+  padding: 8px 12px;
+  font-size: 0.86rem;
+}
+
+.brand-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1f5c26;
+  background: #e4f0dc;
+  border-radius: var(--radius-pill);
+  padding: 1px 7px;
+  margin-top: 2px;
+}
+
+[data-theme='dark'] .brand-badge {
+  color: #a8e6ad;
+  background: #223b24;
+}
+
 .unit-select,
 .text-input,
 .select-input {

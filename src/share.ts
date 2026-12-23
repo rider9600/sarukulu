@@ -24,7 +24,8 @@ export function buildShareText(items: ListItem[], lang: LanguageMode, dateTs = D
   items.forEach((item, idx) => {
     const label = formatItemLabel(item, lang);
     const qty = `${formatQty(item.qty)} ${formatUnit(item.unit, lang)}`;
-    const notePart = item.note?.trim() ? ` — ${item.note.trim()}` : '';
+    const details = [item.brand?.trim(), item.note?.trim()].filter(Boolean).join(' · ');
+    const notePart = details ? ` — ${details}` : '';
     lines.push(`${idx + 1}. ${label} : ${qty}${notePart}`);
   });
 
@@ -226,7 +227,8 @@ export async function generateListImages(
 
       const label = formatItemLabel(item, lang);
       const qtyText = `${formatQty(item.qty)} ${formatUnit(item.unit, lang)}`;
-      const hasNote = Boolean(item.note?.trim());
+      const detailsText = [item.brand?.trim(), item.note?.trim()].filter(Boolean).join(' · ');
+      const hasNote = Boolean(detailsText);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#1d241d';
@@ -244,7 +246,7 @@ export async function generateListImages(
       if (hasNote) {
         ctx.fillStyle = '#5c6b5a';
         ctx.font = `400 20px ${fontFamily}`;
-        ctx.fillText(`Note: ${item.note.trim()}`, tableX + 24, rY + 56);
+        ctx.fillText(detailsText, tableX + 24, rY + 56);
       }
 
       ctx.textAlign = 'right';
