@@ -37,6 +37,8 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'rice-flour', categoryId: 'rice-grains', nameEn: 'Rice Flour', nameTe: 'బియ్యం పిండి', emoji: '🌾', defaultQty: 1, defaultUnit: 'kg', keywords: ['biyyam pindi'] },
   { id: 'maida', categoryId: 'rice-grains', nameEn: 'Maida (All-purpose Flour)', nameTe: 'మైదా పిండి', emoji: '🌾', defaultQty: 500, defaultUnit: 'g', keywords: ['maida pindi'] },
   { id: 'wheat-rava', categoryId: 'rice-grains', nameEn: 'Broken Wheat (Wheat Rava)', nameTe: 'గోధుమ రవ్వ', emoji: '🥣', defaultQty: 500, defaultUnit: 'g', keywords: ['godhuma ravva', 'dalia'] },
+  { id: 'rice-rava', categoryId: 'rice-grains', nameEn: 'Rice Rava (Biyyapu Rava)', nameTe: 'బియ్యపు రవ్వ', emoji: '🥣', defaultQty: 500, defaultUnit: 'g', keywords: ['biyyapu ravva', 'upma'] },
+  { id: 'sago', categoryId: 'rice-grains', nameEn: 'Sago (Sabudana / Saggubiyyam)', nameTe: 'సగ్గుబియ్యం', emoji: '⚪', defaultQty: 500, defaultUnit: 'g', keywords: ['saggubiyyam', 'sabudana', 'javvarisi'] },
 
   // Pulses
   { id: 'toor-dal', categoryId: 'pulses', nameEn: 'Toor Dal', nameTe: 'కందిపప్పు', emoji: '🥣', defaultQty: 1, defaultUnit: 'kg', brands: ['Tenali Double Horse', 'Tata Sampann', '24 Mantra'], keywords: ['kandi pappu', 'pappu'] },
@@ -50,6 +52,7 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'green-gram-whole', categoryId: 'pulses', nameEn: 'Green Gram Whole', nameTe: 'పెసలు', emoji: '🫘', defaultQty: 500, defaultUnit: 'g', keywords: ['pesalu'] },
   { id: 'horse-gram', categoryId: 'pulses', nameEn: 'Horse Gram', nameTe: 'ఉలవలు', emoji: '🫘', defaultQty: 500, defaultUnit: 'g', keywords: ['ulavalu', 'charu'] },
   { id: 'cowpeas', categoryId: 'pulses', nameEn: 'Cowpeas (Black-eyed Peas)', nameTe: 'అలసందలు', emoji: '🫘', defaultQty: 500, defaultUnit: 'g', keywords: ['alasandalu', 'lobia'] },
+  { id: 'masoor-dal', categoryId: 'pulses', nameEn: 'Red Lentil (Masoor Dal)', nameTe: 'ఎర్ర కందిపప్పు', emoji: '🥣', defaultQty: 500, defaultUnit: 'g', keywords: ['masoor', 'pappu'] },
 
   // Spices
   { id: 'chilli-powder', categoryId: 'spices', nameEn: 'Chilli Powder', nameTe: 'కారం', emoji: '🌶️', defaultQty: 250, defaultUnit: 'g', brands: ['Aashirvaad', 'MTR', 'Swastik', 'Priya', 'Three Roses'], keywords: ['karam', 'mirchi'] },
@@ -70,6 +73,8 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'poppy-seeds', categoryId: 'spices', nameEn: 'Poppy Seeds', nameTe: 'గసగసాలు', emoji: '⚪', defaultQty: 50, defaultUnit: 'g', keywords: ['gasagasalu'] },
   { id: 'fennel-seeds', categoryId: 'spices', nameEn: 'Fennel Seeds (Saunf)', nameTe: 'సోంపు', emoji: '🌿', defaultQty: 100, defaultUnit: 'g', keywords: ['sompulu'] },
   { id: 'sesame-seeds', categoryId: 'spices', nameEn: 'Sesame Seeds', nameTe: 'నువ్వులు', emoji: '⚪', defaultQty: 250, defaultUnit: 'g', keywords: ['nuvvulu', 'til'] },
+  { id: 'bay-leaf', categoryId: 'spices', nameEn: 'Bay Leaf (Biriyani Leaf)', nameTe: 'బిర్యానీ ఆకు', emoji: '🌿', defaultQty: 25, defaultUnit: 'g', keywords: ['biryani aaku', 'masala'] },
+  { id: 'star-anise', categoryId: 'spices', nameEn: 'Star Anise', nameTe: 'అనాస పువ్వు', emoji: '⭐', defaultQty: 25, defaultUnit: 'g', keywords: ['anasa puvvu', 'masala'] },
 
   // Oils & Essentials
   { id: 'cooking-oil', categoryId: 'oils-essentials', nameEn: 'Cooking Oil', nameTe: 'వంట నూనె', emoji: '🫗', defaultQty: 2, defaultUnit: 'L', brands: ['Freedom', 'Gold Drop', 'Fortune', 'Saffola'], keywords: ['oil', 'nune', 'sunflower'] },
@@ -136,6 +141,11 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'washing-soap', categoryId: 'cleaning', nameEn: 'Washing Soap', nameTe: 'బట్టల సబ్బు', emoji: '🧼', defaultQty: 2, defaultUnit: 'pcs', brands: ['Rin', 'Surf Excel', 'Wheel'], keywords: ['rin', 'soap'] },
   { id: 'floor-cleaner', categoryId: 'cleaning', nameEn: 'Floor Cleaner', nameTe: 'ఫ్లోర్ క్లీనర్', emoji: '🧴', defaultQty: 500, defaultUnit: 'ml', brands: ['Lizol', 'Domex', 'Harpic'], keywords: ['lizol', 'phenyl'] },
   { id: 'garbage-bags', categoryId: 'cleaning', nameEn: 'Garbage Bags', nameTe: 'చెత్త సంచులు', emoji: '🛍️', defaultQty: 1, defaultUnit: 'pkt', keywords: ['covers'] },
+  { id: 'toilet-cleaner', categoryId: 'cleaning', nameEn: 'Toilet Cleaner', nameTe: 'టాయిలెట్ క్లీనర్', emoji: '🧴', defaultQty: 500, defaultUnit: 'ml', brands: ['Harpic', 'Domex', 'Sanifresh'], keywords: ['harpic'] },
+  { id: 'phenyl', categoryId: 'cleaning', nameEn: 'Phenyl', nameTe: 'ఫినాయిల్', emoji: '🧴', defaultQty: 1, defaultUnit: 'L', keywords: ['phenoyl', 'floor'] },
+  { id: 'mosquito-refill', categoryId: 'cleaning', nameEn: 'Mosquito Repellent Liquid', nameTe: 'దోమల మందు లిక్విడ్', emoji: '🧴', defaultQty: 1, defaultUnit: 'pcs', brands: ['All Out', 'Good Knight', 'Mortein'], keywords: ['all out', 'liquid'] },
+  { id: 'starch-powder', categoryId: 'cleaning', nameEn: 'Starch Powder (Ganji Podi)', nameTe: 'గంజి పొడి', emoji: '📦', defaultQty: 1, defaultUnit: 'pkt', keywords: ['ganji podi', 'revive'] },
+  { id: 'pitambari-powder', categoryId: 'cleaning', nameEn: 'Brass Cleaner Powder', nameTe: 'పీతాంబరి పొడి', emoji: '✨', defaultQty: 1, defaultUnit: 'pkt', brands: ['Pitambari'], keywords: ['pithambari podi', 'pooja vessels'] },
 
   // Personal Care
   { id: 'bath-soap', categoryId: 'personal-care', nameEn: 'Bath Soap', nameTe: 'స్నానం సబ్బు', emoji: '🧼', defaultQty: 3, defaultUnit: 'pcs', brands: ['Santoor', 'Mysore Sandal', 'Lux', 'Dettol', 'Pears'], keywords: ['soap', 'sabbu'] },
@@ -143,6 +153,7 @@ export const SEED_PRODUCTS: Product[] = [
   { id: 'shampoo', categoryId: 'personal-care', nameEn: 'Shampoo', nameTe: 'షాంపూ', emoji: '🧴', defaultQty: 1, defaultUnit: 'pcs', brands: ['Clinic Plus', 'Head & Shoulders', 'Meera', 'Dove'], keywords: ['hair'] },
   { id: 'coconut-oil', categoryId: 'personal-care', nameEn: 'Hair Coconut Oil', nameTe: 'కొబ్బరి నూనె', emoji: '🫗', defaultQty: 200, defaultUnit: 'ml', brands: ['Parachute', 'KLF Nirmal'], keywords: ['parachute'] },
   { id: 'handwash', categoryId: 'personal-care', nameEn: 'Handwash', nameTe: 'హ్యాండ్‌వాష్', emoji: '🧴', defaultQty: 1, defaultUnit: 'pcs', brands: ['Dettol', 'Lifebuoy', 'Savlon'], keywords: ['dettol'] },
+  { id: 'face-cream', categoryId: 'personal-care', nameEn: 'Face Cream', nameTe: 'ఫేస్ క్రీమ్', emoji: '🧴', defaultQty: 1, defaultUnit: 'pcs', brands: ['Glow & Lovely', 'Fair & Lovely', 'Ponds'], keywords: ['fair and lovely', 'cream'] },
 
   // Other Household
   { id: 'matchbox', categoryId: 'other', nameEn: 'Matchbox', nameTe: 'అగ్గిపెట్టె', emoji: '🔥', defaultQty: 1, defaultUnit: 'pkt', keywords: ['aggipette'] },
