@@ -1,4 +1,5 @@
 import './styles.css';
+import { CATEGORY_IMAGES, PRODUCT_IMAGES } from './data/images';
 import { buildBackup, loadAppData, parseBackup, saveAppData, type AppData } from './db';
 import { icons } from './icons';
 import {
@@ -341,6 +342,20 @@ function renderBottomNav(): string {
   `;
 }
 
+function renderThumb(image: string | undefined, fallback: string, alt: string, imgClass = 'icon-img'): string {
+  return image
+    ? `<img class="${imgClass}" src="${escapeHtml(image)}" alt="${escapeHtml(alt)}" loading="lazy" />`
+    : fallback;
+}
+
+function productImg(productId: string, explicit?: string): string | undefined {
+  return explicit || PRODUCT_IMAGES[productId];
+}
+
+function categoryImg(categoryId: string, explicit?: string): string | undefined {
+  return explicit || CATEGORY_IMAGES[categoryId];
+}
+
 function renderHome(): string {
   const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 15);
   const frequent = getFrequentProducts(data.products, data.history, 6);
@@ -453,7 +468,7 @@ function renderHome(): string {
                       <button class="suggest-card__dismiss" data-dismiss-rec="${rec.product.id}" aria-label="Dismiss ${escapeHtml(rec.product.nameEn)}">
                         ${icons.close}
                       </button>
-                      <div class="suggest-card__emoji">${rec.product.image ? `<img class="icon-img" src="${escapeHtml(rec.product.image)}" alt="${escapeHtml(rec.product.nameEn)}" />` : rec.product.emoji}</div>
+                      <div class="suggest-card__emoji">${renderThumb(productImg(rec.product.id, rec.product.image), rec.product.emoji, rec.product.nameEn)}</div>
                       <div class="suggest-card__name">${escapeHtml(n.primary)}</div>
                       ${n.secondary ? `<div class="suggest-card__sub">${escapeHtml(n.secondary)}</div>` : ''}
                       <div class="suggest-card__meta">${rec.count}× · ${formatQtyUnit(rec.lastQty, rec.lastUnit, lang())}</div>
@@ -502,7 +517,7 @@ function renderHome(): string {
                 .map(
                   (p) => `
                   <button class="prod-chip" data-open-sheet="${p.id}">
-                    <span class="prod-chip__emoji">${p.emoji}</span>
+                    <span class="prod-chip__emoji">${renderThumb(productImg(p.id, p.image), p.emoji, p.nameEn, 'prod-chip__img')}</span>
                     <span>${escapeHtml(lang() === 'en' ? p.nameEn : p.nameTe)}</span>
                     <span class="prod-chip__plus">+</span>
                   </button>
@@ -527,7 +542,7 @@ function renderHome(): string {
                 .map(
                   (item) => `
                   <button class="prod-chip" data-nav="mylist">
-                    <span class="prod-chip__emoji">${item.emoji}</span>
+                    <span class="prod-chip__emoji">${renderThumb(productImg(item.productId), item.emoji, item.nameEn, 'prod-chip__img')}</span>
                     <span>${escapeHtml(lang() === 'en' ? item.nameEn : item.nameTe)} · ${formatQtyUnit(item.qty, item.unit, lang())}</span>
                   </button>
                 `
@@ -591,7 +606,7 @@ function renderCatalogue(): string {
               const n = categoryName(c);
               return `
                 <button class="cat-card" data-open-cat="${c.id}">
-                  <div class="cat-card__thumb" style="background:${c.tint}">${c.icon}</div>
+                  <div class="cat-card__thumb" style="background:${c.tint}">${renderThumb(categoryImg(c.id, c.image), c.icon, c.nameEn)}</div>
                   <div class="cat-card__te">${escapeHtml(n.primary)}</div>
                   ${n.secondary ? `<div class="cat-card__en">${escapeHtml(n.secondary)}</div>` : ''}
                 </button>
@@ -641,7 +656,7 @@ function renderProductRow(p: Product): string {
 
   return `
     <div class="product-row">
-      <div class="product-row__thumb">${p.emoji}</div>
+      <div class="product-row__thumb">${renderThumb(productImg(p.id, p.image), p.emoji, p.nameEn)}</div>
       <div class="product-row__info">
         <div class="product-row__primary">
           ${escapeHtml(n.primary)}
@@ -767,7 +782,7 @@ function renderMyList(): string {
                   <button class="check-btn ${item.purchased ? 'check-btn--checked' : ''}" data-toggle-check="${item.productId}" aria-label="Mark purchased">
                     ${icons.check}
                   </button>
-                  <div class="list-row__thumb">${item.emoji}</div>
+                  <div class="list-row__thumb">${renderThumb(productImg(item.productId), item.emoji, item.nameEn)}</div>
                   <div class="list-row__info" data-edit-item="${item.productId}">
                     <div class="list-row__name">${escapeHtml(n.primary)}</div>
                     ${n.secondary ? `<div class="list-row__sub">${escapeHtml(n.secondary)}</div>` : ''}
@@ -917,7 +932,7 @@ function renderHistoryDetail(): string {
             return `
               <button class="list-row" style="width:100%;text-align:left" data-toggle-hist-item="${item.productId}">
                 <span class="check-btn ${checked ? 'check-btn--checked' : ''}">${icons.check}</span>
-                <div class="list-row__thumb">${item.emoji}</div>
+                <div class="list-row__thumb">${renderThumb(productImg(item.productId), item.emoji, item.nameEn)}</div>
                 <div class="list-row__info">
                   <div class="list-row__name">${escapeHtml(n.primary)}</div>
                   ${n.secondary ? `<div class="list-row__sub">${escapeHtml(n.secondary)}</div>` : ''}
@@ -1175,7 +1190,7 @@ function renderAddSheet(): string {
         <button class="sheet__close" id="sheet-close" aria-label="Close">${icons.close}</button>
 
         <div class="sheet__hero">
-          <div class="sheet__emoji">${product.image ? `<img class="icon-img" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.nameEn)}" />` : product.emoji}</div>
+          <div class="sheet__emoji">${renderThumb(productImg(product.id, product.image), product.emoji, product.nameEn)}</div>
           <h2 class="sheet__title">${escapeHtml(product.nameTe)} — ${escapeHtml(product.nameEn)}</h2>
           <p class="sheet__subtitle">${escapeHtml(catTitle)}</p>
         </div>
