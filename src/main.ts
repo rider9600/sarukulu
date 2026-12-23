@@ -678,7 +678,7 @@ function renderCategoryScreen(): string {
 
   const n = categoryName(cat);
   const prods = filterProducts(catProductSearch, cat.id);
-  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 1);
+  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 10);
 
   return `
     <main class="screen">
@@ -722,17 +722,25 @@ function renderCategoryScreen(): string {
       ${
         recs.length > 0
           ? `
-        <div class="inline-suggest">
-          <div class="inline-suggest__left">
-            <div class="inline-suggest__bulb">${icons.bulb}</div>
-            <div style="min-width:0">
-              <div class="inline-suggest__label">${t(lang(), 'You may also like:', 'మీరు ఇది కూడా కొనవచ్చు:')}</div>
-              <div class="inline-suggest__name">${escapeHtml(recs[0].product.nameTe)} (${escapeHtml(recs[0].product.nameEn)})</div>
+        <div class="inline-suggest-scroll" aria-label="Suggestions">
+          ${recs
+            .map(
+              (rec) => `
+            <div class="inline-suggest">
+              <div class="inline-suggest__left">
+                <div class="inline-suggest__bulb">${icons.bulb}</div>
+                <div style="min-width:0">
+                  <div class="inline-suggest__label">${t(lang(), 'You may also like:', 'మీరు ఇది కూడా కొనవచ్చు:')}</div>
+                  <div class="inline-suggest__name">${escapeHtml(rec.product.nameTe)} (${escapeHtml(rec.product.nameEn)})</div>
+                </div>
+              </div>
+              <button class="btn btn--primary btn--sm" data-quick-add="${rec.product.id}" data-qty="${rec.lastQty}" data-unit="${rec.lastUnit}" data-note="${escapeHtml(rec.lastNote)}">
+                ${t(lang(), 'Add', 'జోడించు')} +
+              </button>
             </div>
-          </div>
-          <button class="btn btn--primary btn--sm" data-quick-add="${recs[0].product.id}" data-qty="${recs[0].lastQty}" data-unit="${recs[0].lastUnit}" data-note="${escapeHtml(recs[0].lastNote)}">
-            ${t(lang(), 'Add', 'జోడించు')} +
-          </button>
+          `
+            )
+            .join('')}
         </div>
       `
           : ''
@@ -743,7 +751,7 @@ function renderCategoryScreen(): string {
 
 function renderMyList(): string {
   const items = data.activeList;
-  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 1);
+  const recs = computeRecommendations(data.products, data.history, data.activeList, data.dismissed, 15);
 
   return `
     <main class="screen">
@@ -821,17 +829,25 @@ function renderMyList(): string {
       ${
         recs.length > 0
           ? `
-        <div class="inline-suggest">
-          <div class="inline-suggest__left">
-            <div class="inline-suggest__bulb">${icons.bulb}</div>
-            <div style="min-width:0">
-              <div class="inline-suggest__label">${t(lang(), 'You may have forgotten:', 'మీరు మర్చిపోయి ఉండవచ్చు:')}</div>
-              <div class="inline-suggest__name">${escapeHtml(recs[0].product.nameTe)} (${escapeHtml(recs[0].product.nameEn)})</div>
+        <div class="inline-suggest-scroll" aria-label="Forgotten item suggestions">
+          ${recs
+            .map(
+              (rec) => `
+            <div class="inline-suggest">
+              <div class="inline-suggest__left">
+                <div class="inline-suggest__bulb">${icons.bulb}</div>
+                <div style="min-width:0">
+                  <div class="inline-suggest__label">${t(lang(), 'You may have forgotten:', 'మీరు మర్చిపోయి ఉండవచ్చు:')}</div>
+                  <div class="inline-suggest__name">${escapeHtml(rec.product.nameTe)} (${escapeHtml(rec.product.nameEn)})</div>
+                </div>
+              </div>
+              <button class="btn btn--primary btn--sm" data-quick-add="${rec.product.id}" data-qty="${rec.lastQty}" data-unit="${rec.lastUnit}" data-note="${escapeHtml(rec.lastNote)}">
+                ${t(lang(), 'Add', 'జోడించు')} +
+              </button>
             </div>
-          </div>
-          <button class="btn btn--primary btn--sm" data-quick-add="${recs[0].product.id}" data-qty="${recs[0].lastQty}" data-unit="${recs[0].lastUnit}" data-note="${escapeHtml(recs[0].lastNote)}">
-            ${t(lang(), 'Add', 'జోడించు')} +
-          </button>
+          `
+            )
+            .join('')}
         </div>
       `
           : ''

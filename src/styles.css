@@ -881,8 +881,25 @@ select:focus-visible {
 }
 
 /* Inline Suggestion Banner ("You may also like:") */
-.inline-suggest {
+.inline-suggest-scroll {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
   margin-top: 16px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.inline-suggest-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.inline-suggest {
+  flex: 0 0 88%;
+  scroll-snap-align: start;
   background: var(--surface-sage);
   border: 1px solid rgba(30, 116, 40, 0.14);
   border-radius: var(--radius-md);
@@ -891,6 +908,10 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.inline-suggest-scroll > .inline-suggest:only-child {
+  flex: 1 0 100%;
 }
 
 .inline-suggest__left {
