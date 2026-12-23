@@ -1,0 +1,20 @@
+{
+  "name": "manasarukulu",
+  "version": "1.0.0",
+  "description": "Mana Sarukulu (మన సరుకులు) — Bilingual Telugu & English household grocery list PWA",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

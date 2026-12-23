@@ -1,0 +1,205 @@
+Mana Sarukulu (మన సరుకులు)
+Product and Design Specification · MVP
+======================================
+
+1. Purpose
+----------
+
+Mana Sarukulu helps someone prepare a household grocery list in Telugu or
+English and share it with a local shopkeeper through WhatsApp. It learns from
+past lists and suggests frequently purchased items missing from the current
+list. The user manages what to buy for each trip. Home inventory, stock
+quantities, availability indicators and low-stock tracking are out of scope.
+
+2. Navigation
+-------------
+
+- Bottom tabs: Home, Catalogue, My List and History.
+- Home gear icon: Settings.
+- Add Product opens in a bottom sheet from the product selection flow.
+- Share Preview opens from My List.
+
+The current shopping list saves locally as it changes and survives closing
+and reopening the app. Keep common actions within one or two taps where
+practical. Reserve confirmation for destructive actions such as clearing the
+entire current list.
+
+3. Home
+-------
+
+Show the active list and its item count, with a clear action to start or
+continue editing. Provide quick access to the catalogue, recently added
+products, frequently purchased items, smart recommendations and the option
+to repeat a previous list. Keep recommendations visible on Home.
+
+4. Catalogue and Add Product
+----------------------------
+
+- Search by Telugu or English product name or browse categories with simple
+  icons and labels. Show clear Telugu and English product names and make
+  frequently used products easy to reach.
+- Categories: Rice & Grains, Pulses, Spices, Oils & Essentials, Vegetables,
+  Fruits, Dairy, Breakfast Items, Snacks, Cleaning Products, Personal Care
+  and Other Household Items.
+- Save custom products for reuse. Allow custom product and category
+  management in Settings.
+- In the Add Product sheet, show the product name, quantity field, unit
+  selector and optional note. Keep Add to List prominent near the bottom.
+- Supported units include kg, grams, litres, ml, packets, pieces and dozen.
+  Example: Rice / బియ్యం, 5 kg.
+- Adding a product already in the current list updates its existing row,
+  keeping one row per product. See Decision 4 for how the update works.
+
+5. My List
+----------
+
+Show the product count and each product's quantity, unit and optional note.
+Users can add items, edit quantities, change units, remove items, and mark
+items as purchased. The list can be built over multiple days. Provide a
+clear-list action with confirmation. See Decision 2 for how completing a
+trip interacts with history and clearing the active list.
+
+6. Smart Recommendations
+------------------------
+
+Count the number of previous lists containing each product and give more
+weight to recent appearances. Suggest frequently purchased products missing
+from the active list. Exclude products already on the list, remove a
+suggestion when its product is added and allow users to dismiss suggestions.
+Use local list history and a simple frequency-and-recency algorithm.
+
+Provide an Add action on each suggestion. The original one-tap proposal
+leaves quantity and unit unspecified. See Decision 1. The suggestions
+section belongs on Home. See Decision 7 for the optional placement on My List.
+
+Example history used to illustrate recommendations:
+
+  Product       | Previous lists containing it
+  --------------+-----------------------------
+  Rice          | 8
+  Toor Dal      | 7
+  Cooking Oil   | 7
+  Sugar         | 6
+  Tea Powder    | 5
+  Soap          | 4
+  Biscuits      | 2
+
+Example section label: “You may have forgotten”
+Example entry: Rice / బియ్యం · Bought in 8 lists · Add
+
+7. Share Preview and WhatsApp
+-----------------------------
+
+- Preview the list as a readable shopping document with a title, date,
+  product names, quantities, units and optional notes.
+- Offer Telugu only, English only and Telugu + English. The specified share
+  default is bilingual. See Decision 5 for its relationship to the app's
+  language setting.
+- Share as Image generates a PNG. Long lists continue onto additional pages
+  at the same readable text size.
+- Share as Text generates a formatted text list.
+- Both actions should open the Android share menu so the user can select
+  WhatsApp. Test text and image sharing, including multiple pages, on the
+  intended Android phone and browser. See Decision 6 for fallback behavior.
+
+8. History
+----------
+
+Show past shopping trips chronologically with dates and item counts. Each
+entry opens the original list with its products and quantities. Users can
+repeat a whole list or select individual products to copy into the active
+list. Copying preserves the historical record. See Decision 3 for what
+happens when the active list already contains items.
+
+9. Settings
+-----------
+
+- Telugu, English or bilingual interface preference, chosen on first launch
+  and changeable later. Support both languages in navigation, instructions,
+  categories and product names.
+- Adjustable text size and light and dark themes.
+- Custom product and category management.
+- Backup and restore for locally stored app data.
+
+10. Visual Design
+-----------------
+
+Design for a phone first. Use a warm off-white or light cream background,
+dark charcoal text, muted leaf-green for primary actions, and white or
+lightly contrasting surfaces for product rows and important sections.
+Use moderately rounded buttons, subtle row separators and recognizable
+icons with labels. Give each screen one clear primary action, comfortable
+tap targets and text that reads clearly without zooming.
+
+Use a Telugu-compatible font such as Noto Sans Telugu with a readable
+English font. Keep the interface calm and spacious, with restrained motion
+and color. Keep important actions visible. Product photos are optional and
+the core experience should work independently of them.
+
+The proposed direction combines the warm feel of Option A with the simple
+lists and controls of Option B.
+
+- Option A reference, Shopa — Discover & Share Meal Ideas
+  https://images.openai.com/static-rsc-4/NdxpT08zYLiImJgfuVNSbcg66exzb7mJvMElpkbTJxZ5QuA7FLjZppqXTsLqyF9o2k5kaZNbM10wAojzBn8Hw-ATv_clFfBQffzOnHfbsNRh_EDk3XGDh22K4ZiarTJbAzfp-r1lcorJdNC-stWyzCixmAobm_sKfdwFf94Ulmw?purpose=inline
+- Option B reference, Checkmate for iPhone
+  https://images.openai.com/static-rsc-4/LprEPl0Jt527LwFqW40cZSzcOvZqTNf5ejqd6gW8NIxhJtrHkS960tnFCSAv2KbcP2IEHK0lS7CYwLc5Dfoc_uHYgwqE4ZR56FITyRzON83V69j48nleK8g71QdpEUH-n_LcJ-a4mLrlp-BKZj6mU2JdSehiJQvyAT6k3y8yY_I?purpose=inline
+
+11. Technical Direction
+-----------------------
+
+Build an installable, mobile-first Progressive Web App (PWA) on static
+hosting. Support offline use after initial setup, with a local catalogue,
+lists and history. Cache the core app and optimize and cache the Telugu font
+assets. The same web app can run in a desktop browser. Consider Android
+packaging through a Trusted Web Activity after testing the PWA on the
+intended phone, if installation or sharing needs improvement.
+
+  Layer             | Choice
+  ------------------+-----------------------
+  Interface         | HTML and CSS
+  Application logic | Vanilla TypeScript
+  Build             | Vite
+  Local database    | IndexedDB
+  Offline support   | Service worker
+  Installation      | PWA manifest
+  Image generation  | Canvas API
+  Sharing           | Web Share API
+  Hosting           | Static hosting
+
+Backup and restore should protect against loss of browser storage. Keep the
+app lightweight and avoid large UI frameworks, analytics SDKs and
+unnecessary third-party dependencies. The MVP excludes inventory, product
+pricing and ratings, online ordering, payments, user or shopkeeper accounts,
+family cloud sync, a backend, external AI services and advertising.
+
+PWA reference from the original notes
+https://freefield.readthedocs.io/en/latest/pwa.html?utm_source=chatgpt.com
+https://images.openai.com/static-rsc-4/eOxYku24EEOeC3asger-TDUIdc1WTg5VFXPJ0Vh9n6TYUgCcTmU9O7ksPZ77nLYPgDFMlLLeDU-7XAuqjVNihAiTwmAMf_E-Pwo-1URvE27KU7qhFnMc-P72nigHWhmIGoC-Rngck3xFhYHhelHzNN1aikk-IFsxjFM8cUm6v4M?purpose=inline
+
+12. Open Decisions
+------------------
+
+1. Recommendation Add. Should tapping Add immediately use the last recorded
+   quantity and unit, open the quantity sheet, or use another default?
+2. Finishing a trip. Should Complete always save to History and clear the
+   active list, or should saving and clearing be separate actions? Should
+   History save all listed items or only items marked purchased?
+3. Repeating a list. If the active list already has items, should repeating a
+   past list merge into it or replace it? For a merge, keep one row per
+   product and use the rule from Decision 4.
+4. Adding duplicates. Should a new quantity replace the old quantity or be
+   added to it when units match? How should different units or notes be
+   handled?
+5. Share language. Should Share Preview always open in bilingual mode, or
+   should its initial language follow the app's language setting? The
+   original notes specify a bilingual share default and a separate app
+   language preference. Both can coexist.
+6. Image sharing fallback. If the target phone cannot share the PNGs from
+   the share menu, should the app offer a download, switch to text sharing,
+   or offer both? Confirm this after testing on the intended phone.
+7. Recommendation placement. Should suggestions appear only on Home or on
+   both Home and My List?
+
+Navigation clarification: The six screens in the original notes and the
+four bottom tabs are compatible. Settings opens from Home and Share Preview
+opens from My List.
