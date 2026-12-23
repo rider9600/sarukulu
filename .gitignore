@@ -5,4 +5,7 @@ dist-ssr
 .DS_Store
 Thumbs.db
 mana_sarukulu_assets/
+apk/
 *.zip
+*.keystore
+*.jks

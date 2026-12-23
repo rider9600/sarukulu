@@ -18,6 +18,7 @@ import {
 } from './i18n';
 import { computeRecommendations } from './recommendations';
 import { buildShareText, downloadBlobs, generateListImages, shareImagesOrFallback, shareTextOrFallback } from './share';
+import { CURRENT_VERSION_NAME, checkForUpdate, shouldAutoCheckUpdate, type RemoteVersion } from './update';
 import type { Category, HistoryList, LanguageMode, Product, Screen, TextSize, ThemeMode, Unit } from './types';
 
 /* ---------------- App State ---------------- */
@@ -61,6 +62,8 @@ let modal: ModalState = { type: 'none' };
 let toast: { message: string; actionLabel?: string; onAction?: () => void } | null = null;
 let toastTimer: number | undefined;
 let lastGeneratedBlobs: Blob[] = [];
+let availableUpdate: RemoteVersion | null = null;
+let updateDismissed = false;
 
 let lastRenderedScreen: Screen | null = null;
 let lastSheetOpen = false;
@@ -378,6 +381,23 @@ function renderHome(): string {
         <h1 class="greeting__title">${greetingTitle}</h1>
         <p class="greeting__sub">${greetingSub}</p>
       </section>
+
+      ${
+        availableUpdate && !updateDismissed
+          ? `
+        <div class="update-banner">
+          <div class="update-banner__text">
+            <strong>${t(lang(), `Update available (v${availableUpdate.versionName})`, `కొత్త అప్‌డేట్ సిద్ధంగా ఉంది (v${availableUpdate.versionName})`)}</strong>
+            ${availableUpdate.notes ? `<span>${escapeHtml(availableUpdate.notes)}</span>` : ''}
+          </div>
+          <div class="update-banner__actions">
+            <button class="btn btn--primary btn--sm" data-open-update="1">${t(lang(), 'Update', 'అప్‌డేట్')}</button>
+            <button class="suggest-card__dismiss" style="position:static" data-dismiss-update="1" aria-label="Dismiss update">${icons.close}</button>
+          </div>
+        </div>
+      `
+          : ''
+      }
 
       <div class="search-bar">
         ${icons.search}
@@ -898,6 +918,12 @@ function renderSettings(): string {
           <span class="settings-row__icon">${icons.cloud}</span>
           <span class="settings-row__label">${t(lang(), 'Backup & Restore', 'బ్యాకప్ & రిస్టోర్')}</span>
           <span class="settings-row__value">JSON</span>
+          <span class="settings-row__chev">${icons.chevronRight}</span>
+        </button>
+        <button class="settings-row" id="btn-check-update">
+          <span class="settings-row__icon">${icons.download}</span>
+          <span class="settings-row__label">${t(lang(), 'Check for Updates', 'అప్‌డేట్ తనిఖీ చేయండి')}</span>
+          <span class="settings-row__value">v${CURRENT_VERSION_NAME}</span>
           <span class="settings-row__chev">${icons.chevronRight}</span>
         </button>
         <button class="settings-row" data-open-modal="about">
@@ -2053,6 +2079,40 @@ function bindEvents() {
     });
   }
 
+  // Update banner & manual check
+  appEl.querySelectorAll<HTMLElement>('[data-open-update]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!availableUpdate) return;
+      window.open(availableUpdate.apkUrl, '_system');
+    });
+  });
+
+  appEl.querySelectorAll<HTMLElement>('[data-dismiss-update]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      updateDismissed = true;
+      render();
+    });
+  });
+
+  const checkUpdateBtn = document.getElementById('btn-check-update');
+  if (checkUpdateBtn) {
+    checkUpdateBtn.addEventListener('click', async () => {
+      showToast(t(lang(), 'Checking for updates...', 'అప్‌డేట్ తనిఖీ చేస్తోంది...'));
+      const found = await checkForUpdate();
+      if (found) {
+        availableUpdate = found;
+        updateDismissed = false;
+        showToast(
+          t(lang(), `Update v${found.versionName} available!`, `కొత్త అప్‌డేట్ v${found.versionName} ఉంది!`),
+          t(lang(), 'Download', 'డౌన్‌లోడ్'),
+          () => window.open(found.apkUrl, '_system')
+        );
+      } else {
+        showToast(t(lang(), `You're on the latest version (v${CURRENT_VERSION_NAME})`, `ఇదే తాజా వెర్షన్ (v${CURRENT_VERSION_NAME})`));
+      }
+    });
+  }
+
   // Toast action
   const toastBtn = document.getElementById('toast-action-btn');
   if (toastBtn && toast?.onAction) {
@@ -2096,6 +2156,14 @@ async function boot() {
         navigate('home');
       } else {
         void CapApp.exitApp();
+      }
+    });
+  }
+  if (shouldAutoCheckUpdate()) {
+    void checkForUpdate().then((found) => {
+      if (found) {
+        availableUpdate = found;
+        render();
       }
     });
   }

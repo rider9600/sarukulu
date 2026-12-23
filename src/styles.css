@@ -1454,6 +1454,38 @@ select:focus-visible {
   margin-top: 8px;
 }
 
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--primary-soft);
+  border: 1.5px solid rgba(30, 116, 40, 0.25);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.update-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.84rem;
+  min-width: 0;
+}
+
+.update-banner__text span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.update-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 /* ---------- Bottom Navigation ---------- */
 .bottom-nav {
   position: fixed;
